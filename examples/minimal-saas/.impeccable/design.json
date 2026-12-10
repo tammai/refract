@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00.000Z",
+  "title": "Design System: Minimal SaaS",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary Accent",
+        "canonical": "oklch(54.6% 0.2152 262.9)",
+        "tonalRamp": [
+          "oklch(15% 0.0977 262.9)",
+          "oklch(26% 0.1569 262.9)",
+          "oklch(38% 0.2001 262.9)",
+          "oklch(50% 0.2152 262.9)",
+          "oklch(62% 0.2001 262.9)",
+          "oklch(74% 0.1569 262.9)",
+          "oklch(85% 0.0977 262.9)",
+          "oklch(95% 0.0337 262.9)"
+        ],
+        "usage": "Primary interactive brand fill, active controls, and key emphasis."
+      },
+      "on-primary": {
+        "role": "primary",
+        "displayName": "On Primary",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "usage": "Foreground ink paired with the primary accent surface."
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Secondary Accent",
+        "canonical": "oklch(69.6% 0.1491 162.5)",
+        "tonalRamp": [
+          "oklch(15% 0.0677 162.5)",
+          "oklch(26% 0.1087 162.5)",
+          "oklch(38% 0.1386 162.5)",
+          "oklch(50% 0.1491 162.5)",
+          "oklch(62% 0.1386 162.5)",
+          "oklch(74% 0.1087 162.5)",
+          "oklch(85% 0.0677 162.5)",
+          "oklch(95% 0.0233 162.5)"
+        ],
+        "usage": "Secondary interactive or complementary brand highlight."
+      },
+      "surface-canvas": {
+        "role": "neutral",
+        "displayName": "Canvas Surface",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(85% 0 0)",
+          "oklch(95% 0 0)"
+        ],
+        "usage": "Primary page and viewport background."
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "oklch(20.8% 0.0398 265.8)",
+        "tonalRamp": [
+          "oklch(15% 0.0181 265.8)",
+          "oklch(26% 0.029 265.8)",
+          "oklch(38% 0.037 265.8)",
+          "oklch(50% 0.0398 265.8)",
+          "oklch(62% 0.037 265.8)",
+          "oklch(74% 0.029 265.8)",
+          "oklch(85% 0.0181 265.8)",
+          "oklch(95% 0.0062 265.8)"
+        ],
+        "usage": "Dominant body and heading text ink."
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary Ink",
+        "canonical": "oklch(44.6% 0.0374 257.3)",
+        "tonalRamp": [
+          "oklch(15% 0.017 257.3)",
+          "oklch(26% 0.0273 257.3)",
+          "oklch(38% 0.0348 257.3)",
+          "oklch(50% 0.0374 257.3)",
+          "oklch(62% 0.0348 257.3)",
+          "oklch(74% 0.0273 257.3)",
+          "oklch(85% 0.017 257.3)",
+          "oklch(95% 0.0059 257.3)"
+        ],
+        "usage": "Subtitles, metadata, and supporting descriptions."
+      },
+      "text-link": {
+        "role": "primary",
+        "displayName": "Link Ink",
+        "canonical": "oklch(54.6% 0.2152 262.9)",
+        "tonalRamp": [
+          "oklch(15% 0.0977 262.9)",
+          "oklch(26% 0.1569 262.9)",
+          "oklch(38% 0.2001 262.9)",
+          "oklch(50% 0.2152 262.9)",
+          "oklch(62% 0.2001 262.9)",
+          "oklch(74% 0.1569 262.9)",
+          "oklch(85% 0.0977 262.9)",
+          "oklch(95% 0.0337 262.9)"
+        ],
+        "usage": "Inline hyperlink color."
+      },
+      "border-default": {
+        "role": "neutral",
+        "displayName": "Default Border",
+        "canonical": "oklch(92.9% 0.0126 255.5)",
+        "tonalRamp": [
+          "oklch(15% 0.0057 255.5)",
+          "oklch(26% 0.0092 255.5)",
+          "oklch(38% 0.0117 255.5)",
+          "oklch(50% 0.0126 255.5)",
+          "oklch(62% 0.0117 255.5)",
+          "oklch(74% 0.0092 255.5)",
+          "oklch(85% 0.0057 255.5)",
+          "oklch(95% 0.002 255.5)"
+        ],
+        "usage": "Standard structural hairlines and input strokes."
+      },
+      "status-success": {
+        "role": "status",
+        "displayName": "Status Success",
+        "canonical": "oklch(62.7% 0.1699 149.2)",
+        "tonalRamp": [
+          "oklch(15% 0.0771 149.2)",
+          "oklch(26% 0.1239 149.2)",
+          "oklch(38% 0.158 149.2)",
+          "oklch(50% 0.1699 149.2)",
+          "oklch(62% 0.158 149.2)",
+          "oklch(74% 0.1239 149.2)",
+          "oklch(85% 0.0771 149.2)",
+          "oklch(95% 0.0266 149.2)"
+        ],
+        "usage": "Detected semantic success indicator (cssVar(--status-success))."
+      },
+      "status-danger": {
+        "role": "status",
+        "displayName": "Status Danger",
+        "canonical": "oklch(57.7% 0.2152 27.3)",
+        "tonalRamp": [
+          "oklch(15% 0.0977 27.3)",
+          "oklch(26% 0.1569 27.3)",
+          "oklch(38% 0.2001 27.3)",
+          "oklch(50% 0.2152 27.3)",
+          "oklch(62% 0.2001 27.3)",
+          "oklch(74% 0.1569 27.3)",
+          "oklch(85% 0.0977 27.3)",
+          "oklch(95% 0.0337 27.3)"
+        ],
+        "usage": "Detected semantic danger indicator (cssVar(--status-danger))."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Oversized hero display headlines."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Primary page and section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Standard reading copy and list items."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, form labels, badges, and metadata."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Monospace code snippets and technical identifiers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sm",
+        "value": "0 1px 2px rgba(15, 23, 42, 0.06)",
+        "purpose": "Measured sm elevation tier."
+      },
+      {
+        "name": "md",
+        "value": "0 8px 24px rgba(15, 23, 42, 0.08)",
+        "purpose": "Measured md elevation tier."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-1",
+        "value": "150ms",
+        "purpose": "Measured CSS transition or animation duration."
+      },
+      {
+        "name": "duration-2",
+        "value": "240ms",
+        "purpose": "Measured CSS transition or animation duration."
+      },
+      {
+        "name": "duration-3",
+        "value": "320ms",
+        "purpose": "Measured CSS transition or animation duration."
+      },
+      {
+        "name": "ease-1",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Measured CSS timing function."
+      },
+      {
+        "name": "ease-2",
+        "value": "ease-out",
+        "purpose": "Measured CSS timing function."
+      },
+      {
+        "name": "keyframe-fadeinup",
+        "value": "0%: opacity: 0; transform: translateY(6px); | 100%: opacity: 1; transform: translateY(0);",
+        "purpose": "Measured @keyframes fadeInUp animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "bp-1",
+        "value": "(max-width: 768px)"
+      },
+      {
+        "name": "bp-2",
+        "value": "(min-width: 1024px)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button (4x)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Measured button pattern (4 instance(s)).",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Primary Action</button>",
+      "css": ".ds-button-primary { background: var(--color-accent-primary); color: var(--color-accent-onprimary); border: none; border-radius: var(--radius-md, 8px); padding: 12px 20px; font-size: 14px; font-weight: 600; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-button-primary:hover { background-color: #1d4ed8; transform: translateY(-1px); } .ds-button-primary:active { background-color: #1e40af; transform: scale(0.98); } .ds-button-primary:focus-visible { outline-style: solid; outline-width: 2px; outline-color: #2563eb; outline-offset: 2px; }"
+    },
+    {
+      "name": "Card (3x)",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Measured card pattern (3 instance(s)).",
+      "html": "<div class=\"ds-card\"><h3>Card Title</h3><p>Measured card container from Minimal SaaS.</p></div>",
+      "css": ".ds-card { background: #f8fafc; color: var(--color-text-primary); border: 1px solid #e2e8f0; border-radius: var(--radius-lg, 16px); padding: 24px; font-size: 16px; font-weight: 400; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-card:hover { border-color: #94a3b8; transform: translateY(-2px); } .ds-card:focus-visible { outline: 2px solid var(--color-accent-primary, #2563eb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Input (2x)",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Measured input pattern (2 instance(s)).",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Enter value...\" aria-label=\"Sample input\" />",
+      "css": ".ds-input { background: #f1f5f9; color: var(--color-text-primary); border: 1px solid #e2e8f0; border-radius: var(--radius-md, 8px); padding: 10px 14px; font-size: 14px; font-weight: 400; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-input:focus-visible { outline: 2px solid var(--color-accent-primary, #2563eb); outline-offset: 2px; }"
+    },
+    {
+      "name": "Link (8x)",
+      "kind": "custom",
+      "refersTo": "link",
+      "description": "Measured link pattern (8 instance(s)).",
+      "html": "<a class=\"ds-link\" href=\"#referent\">Referent Link</a>",
+      "css": ".ds-link { background: transparent; color: var(--color-accent-primary); border: none; border-radius: var(--radius-sm, 4px); padding: 4px 8px; font-size: 14px; font-weight: 500; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-link:hover { color: #1d4ed8; } .ds-link:focus-visible { outline-width: 2px; } .ds-link:hover::after { opacity: 1; }"
+    },
+    {
+      "name": "Badge (2x)",
+      "kind": "custom",
+      "refersTo": "badge",
+      "description": "Measured badge pattern (2 instance(s)).",
+      "html": "<span class=\"ds-badge\">Measured Badge</span>",
+      "css": ".ds-badge { background: #f1f5f9; color: var(--color-accent-secondary); border: 1px solid #e2e8f0; border-radius: var(--radius-full, 9999px); padding: 4px 10px; font-size: 13px; font-weight: 600; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-badge:focus-visible { outline: 2px solid var(--color-accent-primary, #2563eb); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Minimal SaaS (Measured Referent)",
+    "overview": "Extracted deterministically from `https://minimal-saas.example.com` on 2026-12-10T00:00:00.000Z across desktop-light, desktop-dark, mobile-light. The referent pairs elevated layered surfaces with shadow depth with a 4px spatial rhythm and a top-nav-stacked-sections layout structure.\n\n**Pinned Referent System:** Normative tokens live in `./tokens.css` (and `tokens.dtcg.json`). The visual direction is locked to the measured referent; restyling commands (`bolder`, `colorize`, `overdrive`, `delight`) are off limits, and new UI must compose the existing tokens and component primitives.",
+    "keyCharacteristics": [
+      "Surface model: elevated-cards (#ffffff canvas)",
+      "Base grid unit: 4px with max content width 1120px",
+      "Primary sans stack: Inter, -apple-system, sans-serif",
+      "Dark-mode coverage: measured overrides in ./tokens.css"
+    ],
+    "rules": [
+      {
+        "name": "The Token-Only Color Rule",
+        "body": "Every color in UI code must reference `./tokens.css` (or Tailwind tokens in `tailwind.theme.css`) rather than raw hex literals, preserving measured light/dark parity.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Keep text and interactive label pairings at WCAG AA (>= 4.5:1 normal, >= 3.0:1 large). Measured primary ink on canvas ratio is 17.85:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale Integrity Rule",
+        "body": "Follow the measured heading hierarchy without skipping levels (referent heading order is valid).",
+        "section": "typography"
+      },
+      {
+        "name": "The Measured Elevation Rule",
+        "body": "Use only the measured shadow tiers recorded in Elevation & Depth; never stack unmeasured blur layers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do bind all colors, fonts, spacing, and radii to `./tokens.css` or `tailwind.theme.css`.",
+      "Do preserve the 4px spacing cadence and 1120px container rhythm.",
+      "Do expose visible `:hover` and `:focus-visible` states and maintain >= 44×44px mobile touch targets."
+    ],
+    "donts": [
+      "Don't hardcode raw hex/rgb values or introduce unmeasured font stacks outside the referent scale.",
+      "Don't invent shadows, radii, or status colors that were not measured in the referent capture.",
+      "Don't run restyling commands (`bolder`, `colorize`, `overdrive`, `delight`) against this pinned referent system."
+    ]
+  }
+}

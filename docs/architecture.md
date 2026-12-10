@@ -26,15 +26,15 @@ flowchart LR
 2. **Default Matrix**: Captures `desktop-light` (`1440×900`, `light`), `desktop-dark` (`1440×900`, `dark`), and `mobile-light` (`390×844`, `light`). Pass `--all-matrix` to capture every `viewport × mode` pair.
 3. **Stylesheet & CSSOM Scan**: Safely iterates `document.styleSheets` (catching cross-origin `SecurityError` and counting `crossOriginStylesheetsSkipped`) to extract:
    - Declared `--*` CSS custom properties with their selector and `@media` context
-   - `@font-face` declarations, `@media` width breakpoints, and `@keyframes` names
+   - `@font-face` declarations, `@media` width breakpoints, `@keyframes` rules with keyframe stops, and CSSOM state rules (`:hover`, `:focus-visible`, `:focus`, `:active`, `:disabled`, `::before`, `::after`)
 4. **Visible Element Sampling (up to 1,500 nodes)**:
-   - Prioritizes landmarks, headings, interactive controls, and representative descendants.
+   - Prioritizes landmarks, headings, interactive controls, and representative descendants (supporting `#hex`, `rgb()`, `hsl()`, `oklch()`, `oklab()`, and `color(srgb)`).
    - Walks ancestor elements to alpha-composite the **effective opaque background** behind text nodes for accurate WCAG 2.1 contrast pairing.
-   - Collects weighted color clusters, typography tuples, spacing (`padding`, `gap`, `margin`, `maxWidth`), `borderRadius`, `borderWidth`, `boxShadow`, `backdropFilter`, `zIndex`, and CSS transitions.
+   - Collects weighted color clusters, typography tuples, spacing (`padding`, `gap`, `margin`, `maxWidth`), `borderRadius`, `borderWidth`, `boxShadow`, `backdropFilter`, `zIndex`, and CSS transitions/animations.
 5. **Structural Ontology & Live Interaction Probing**:
    - Detects landmark regions (`header`, `nav`, `main`, `aside`, `footer`, `section`, `[role]`) and pairs desktop vs. mobile bounding boxes.
    - Identifies semantic controls (`button`, `link`, `input`, `checkbox`, `radio`, `switch`, `tab`, `form`, `table`, `dialog`, `alert`, `badge`) and **repeating sibling structural fingerprints** (e.g., `img+h3+p` grids) as `card` components with slot anatomy.
-   - Runs real Playwright `locator.hover()` and `locator.focus()` calls on up to 6 representative interactive elements to record exact `:hover` and `:focus-visible` style deltas.
+   - Runs real Playwright `locator.hover()`, safe `:active` press-and-hold (`mouse.down()`/`up()` with click/submit guarded), and `locator.focus()` calls across balanced quotas (up to `--max-probes`, default `12`, including cards) to record `:hover`, `:active`, `:focus-visible`, and `::before`/`::after` style deltas.
    - Captures ARIA `--boxes` YAML snapshots and PNG screenshots.
 
 ## Stage 2: Deterministic Compilation (`compile-artifacts.mjs`)

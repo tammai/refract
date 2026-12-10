@@ -24,8 +24,15 @@ Options:
   --all-matrix           Capture every viewport x mode combination
   --wait <ms>            Extra settle wait after load/resize/mode switch (default: 1000)
   --no-screenshots       Skip capturing PNG screenshots
-  --no-hover-probe       Skip interactive :hover / :focus-visible style probing
+  --no-hover-probe       Skip interactive :hover / :focus-visible / :active style probing
+  --no-active-probe      Skip live :active (press-and-hold) probing while keeping hover/focus
+  --max-probes <n>       Maximum interactive/card targets to probe live (default: 12)
   --compile              Run compile-artifacts.mjs and validate-artifacts.mjs automatically
+  --emit-impeccable      Emit Stitch/Impeccable-spec DESIGN.md + .impeccable/design.json (with --compile)
+  --pinned               Mark referent system as pinned (with --compile --emit-impeccable)
+  --emit-sdlc            Emit SDLC design-system.md (with --compile)
+  --emit-preview         Emit interactive preview.html styleguide (with --compile)
+  --tokens-path <path>   Tokens path referenced in design-system.md (default: ./tokens.css)
   -h, --help             Show this help message
 `);
 }
@@ -43,7 +50,14 @@ function parseArgs(argv) {
     wait: 1000,
     screenshots: true,
     hoverProbe: true,
+    activeProbe: true,
+    maxProbes: 12,
     compile: false,
+    emitImpeccable: false,
+    pinned: false,
+    emitSdlc: false,
+    emitPreview: false,
+    tokensPath: './tokens.css',
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -86,8 +100,22 @@ function parseArgs(argv) {
       args.screenshots = false;
     } else if (a === '--no-hover-probe') {
       args.hoverProbe = false;
+    } else if (a === '--no-active-probe') {
+      args.activeProbe = false;
+    } else if (a === '--max-probes') {
+      args.maxProbes = Math.max(1, Math.min(30, parseInt(argv[++i], 10) || 12));
     } else if (a === '--compile') {
       args.compile = true;
+    } else if (a === '--emit-impeccable') {
+      args.emitImpeccable = true;
+    } else if (a === '--pinned') {
+      args.pinned = true;
+    } else if (a === '--emit-sdlc') {
+      args.emitSdlc = true;
+    } else if (a === '--emit-preview') {
+      args.emitPreview = true;
+    } else if (a === '--tokens-path') {
+      args.tokensPath = argv[++i] || './tokens.css';
     } else if (!a.startsWith('-') && !args.url) {
       args.url = a;
     } else {
@@ -218,17 +246,17 @@ function buildStateMatrix(viewports, modes, allMatrix) {
   return out;
 }
 
-function buildRunCodeScript({ waitMs, runHoverProbe }) {
+function buildRunCodeScript({ waitMs, runHoverProbe, runActiveProbe, maxProbes }) {
   return `async (page) => {
   await page.evaluate(async (ms) => {
     try { await document.fonts.ready; } catch {}
     if (ms > 0) await new Promise((r) => setTimeout(r, ms));
   }, ${Math.round(waitMs)});
 
-  const probeResult = await page.evaluate((fnSrc) => {
+  const probeResult = await page.evaluate(({ fnSrc, opts }) => {
     const fn = eval('(' + fnSrc + ')');
-    return fn();
-  }, ${JSON.stringify(PROBE_FUNCTION_SOURCE)});
+    return fn(opts);
+  }, { fnSrc: ${JSON.stringify(PROBE_FUNCTION_SOURCE)}, opts: { maxProbes: ${Math.round(maxProbes)} } });
 
   const interactionProbes = [];
   if (${runHoverProbe ? 'true' : 'false'} && probeResult?.ontologyRaw?.probeTargets) {
@@ -240,46 +268,119 @@ function buildRunCodeScript({ waitMs, runHoverProbe }) {
       'outlineStyle',
       'outlineWidth',
       'outlineColor',
+      'outlineOffset',
       'transform',
+      'scale',
       'opacity',
-      'textDecorationLine'
+      'filter',
+      'textDecorationLine',
+      'textDecorationColor',
+      'cursor'
     ];
-    for (const target of probeResult.ontologyRaw.probeTargets.slice(0, 6)) {
+    const pseudoProps = ['content', 'opacity', 'transform', 'width', 'height', 'backgroundColor'];
+    const diffStyle = (fromObj, toObj) => {
+      const d = {};
+      if (!fromObj || !toObj) return d;
+      for (const k of Object.keys(fromObj)) {
+        if (toObj[k] !== fromObj[k]) d[k] = { from: fromObj[k], to: toObj[k] };
+      }
+      return d;
+    };
+
+    for (const target of probeResult.ontologyRaw.probeTargets.slice(0, ${Math.round(maxProbes)})) {
       try {
         const loc = page.locator(target.selector).first();
         const count = await loc.count();
         if (!count) continue;
         const readStyles = async () => {
-          return await loc.evaluate((el, props) => {
+          return await loc.evaluate((el, { props, pProps }) => {
             const cs = getComputedStyle(el);
-            const out = {};
-            for (const p of props) out[p] = cs[p];
-            return out;
-          }, styleProps);
+            const main = {};
+            for (const p of props) main[p] = cs[p];
+            const pseudo = {};
+            for (const pe of ['::before', '::after']) {
+              const pcs = getComputedStyle(el, pe);
+              if (pcs.content && pcs.content !== 'none') {
+                const pObj = {};
+                for (const pp of pProps) pObj[pp] = pcs[pp];
+                pseudo[pe] = pObj;
+              }
+            }
+            return { main, pseudo };
+          }, { props: styleProps, pProps: pseudoProps });
         };
-        const base = await readStyles();
+
+        const baseAll = await readStyles();
+        const base = baseAll.main;
         let hoverStyle = null;
-        const hoverDelta = {};
+        let hoverDelta = {};
+        let pseudoHoverDelta = {};
         try {
           await loc.hover({ timeout: 1500 });
           await page.waitForTimeout(180);
-          hoverStyle = await readStyles();
-          for (const p of styleProps) {
-            if (hoverStyle[p] !== base[p]) hoverDelta[p] = { from: base[p], to: hoverStyle[p] };
+          const hovAll = await readStyles();
+          hoverStyle = hovAll.main;
+          hoverDelta = diffStyle(base, hoverStyle);
+          for (const pe of ['::before', '::after']) {
+            const pBase = baseAll.pseudo[pe];
+            const pHov = hovAll.pseudo[pe];
+            if (pHov && !pBase) {
+              pseudoHoverDelta[pe] = { appeared: pHov };
+            } else if (pHov && pBase) {
+              const pd = diffStyle(pBase, pHov);
+              if (Object.keys(pd).length > 0) pseudoHoverDelta[pe] = pd;
+            }
           }
         } catch {}
 
+        let activeStyle = null;
+        let activeDelta = {};
+        if (${runActiveProbe ? 'true' : 'false'}) {
+          let blockerInstalled = false;
+          try {
+            const box = await loc.boundingBox();
+            if (box && box.width > 0 && box.height > 0) {
+              await page.evaluate(() => {
+                window.__refractBlock = (e) => {
+                  e.preventDefault();
+                  e.stopImmediatePropagation();
+                };
+                window.addEventListener('click', window.__refractBlock, true);
+                window.addEventListener('submit', window.__refractBlock, true);
+              });
+              blockerInstalled = true;
+              await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+              await page.mouse.down();
+              await page.waitForTimeout(100);
+              const actAll = await readStyles();
+              activeStyle = actAll.main;
+              activeDelta = diffStyle(base, activeStyle);
+            }
+          } catch {} finally {
+            try { await page.mouse.up(); } catch {}
+            if (blockerInstalled) {
+              await page.evaluate(() => {
+                if (window.__refractBlock) {
+                  window.removeEventListener('click', window.__refractBlock, true);
+                  window.removeEventListener('submit', window.__refractBlock, true);
+                  delete window.__refractBlock;
+                }
+              }).catch(() => {});
+            }
+          }
+        }
+
         let focusStyle = null;
-        const focusDelta = {};
+        let focusDelta = {};
         try {
           await loc.focus({ timeout: 1500 });
           await page.waitForTimeout(120);
-          focusStyle = await readStyles();
-          for (const p of styleProps) {
-            if (focusStyle[p] !== base[p]) focusDelta[p] = { from: base[p], to: focusStyle[p] };
-          }
+          const focAll = await readStyles();
+          focusStyle = focAll.main;
+          focusDelta = diffStyle(base, focusStyle);
         } catch {}
 
+        await page.mouse.move(0, 0).catch(() => {});
         await page.evaluate(() => {
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         });
@@ -287,12 +388,16 @@ function buildRunCodeScript({ waitMs, runHoverProbe }) {
         interactionProbes.push({
           selector: target.selector,
           tag: target.tag,
+          archetype: target.archetype || target.tag,
           text: target.text,
           default: base,
           hover: hoverStyle,
           hoverDelta,
+          active: activeStyle,
+          activeDelta,
           focus: focusStyle,
           focusDelta,
+          pseudoHoverDelta,
         });
       } catch {
         // ignore ephemeral elements
@@ -343,7 +448,12 @@ async function main() {
       const runHover = opts.hoverProbe && i === 0;
       fs.writeFileSync(
         scriptPath,
-        buildRunCodeScript({ waitMs: opts.wait, runHoverProbe: runHover }),
+        buildRunCodeScript({
+          waitMs: opts.wait,
+          runHoverProbe: runHover,
+          runActiveProbe: opts.activeProbe,
+          maxProbes: opts.maxProbes,
+        }),
         'utf8'
       );
 
@@ -385,9 +495,18 @@ async function main() {
     const compileScript = path.join(__dirname, 'compile-artifacts.mjs');
     const validateScript = path.join(__dirname, 'validate-artifacts.mjs');
 
+    const compileArgs = [compileScript, capturePath, '--out', opts.out];
+    if (opts.emitImpeccable) compileArgs.push('--emit-impeccable');
+    if (opts.pinned) compileArgs.push('--pinned');
+    if (opts.emitSdlc) compileArgs.push('--emit-sdlc');
+    if (opts.emitPreview) compileArgs.push('--emit-preview');
+    if (opts.tokensPath && opts.tokensPath !== './tokens.css') {
+      compileArgs.push('--tokens-path', opts.tokensPath);
+    }
+
     const comp = spawnSync(
       process.execPath,
-      [compileScript, capturePath, '--out', opts.out],
+      compileArgs,
       { env, stdio: 'inherit' }
     );
     if (comp.status !== 0) {

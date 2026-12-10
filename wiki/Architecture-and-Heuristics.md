@@ -13,14 +13,14 @@ Refract separates **deterministic headless browser telemetry**, **statistical to
    - Pass `--all-matrix` to capture every `viewport × mode` combination.
 3. **Stylesheet & CSSOM Scan**:
    - Iterates `document.styleSheets`, catching cross-origin `SecurityError` exceptions and incrementing `crossOriginStylesheetsSkipped`.
-   - Extracts declared `--*` custom properties (with selector and `@media` context), `@font-face` rules, `@media` width breakpoints, and `@keyframes` names.
+   - Extracts declared `--*` custom properties (with selector and `@media` context), `@font-face` rules, `@media` width breakpoints, `@keyframes` definitions (names and keyframe stops), and CSSOM state rules (`:hover`, `:focus-visible`, `:focus`, `:active`, `:disabled`, `::before`, `::after`).
 4. **Visible Element Sampling (up to 1,500 nodes)**:
-   - Prioritizes landmarks, headings, interactive controls, and representative descendants.
+   - Prioritizes landmarks, headings, interactive controls, and representative descendants (parsing `#hex`, `rgb()`, `hsl()`, `oklch()`, `oklab()`, and `color(srgb)`).
    - Walks ancestor elements to alpha-composite the **effective opaque background** behind sampled text nodes (falling back to canvas) so WCAG 2.1 contrast ratios reflect what users actually see.
 5. **Structural Ontology & Live Interaction Probing**:
    - Records landmark bounding boxes (`desktopBox` vs. `mobileBox`) to infer responsive shifts.
    - Detects semantic controls (`button`, `link`, `input`, `checkbox`, `radio`, `switch`, `tab`, `form`, `table`, `dialog`, `alert`, `badge`) and **repeating sibling structural fingerprints** (e.g., `img+h3+p` grids) as `card` components with slot anatomy.
-   - Executes real Playwright `locator.hover()` and `locator.focus()` probes on up to 6 representative interactive targets to record `:hover` and `:focus-visible` style deltas.
+   - Executes real Playwright `locator.hover()`, safe `:active` (`mouse.down()`/`up()` with click/submit guarded), and `locator.focus()` probes across balanced archetype quotas (up to `--max-probes`, default `12`, including cards) to record `:hover`, `:active`, `:focus-visible`, and `::before`/`::after` style deltas.
    - Captures ARIA `--boxes` YAML snapshots and PNG screenshots.
 
 ---

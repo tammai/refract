@@ -41,10 +41,17 @@ Useful flags:
 - `--modes light,dark`: Color-scheme modes to emulate
 - `--all-matrix`: Capture every `viewport × mode` pair (by default captures `desktop-light`, `desktop-dark`, and `mobile-light`)
 - `--wait <ms>`: Extra settle delay after load/resize/mode switch (default `1000`)
-- `--no-hover-probe`: Skip interactive `:hover` / `:focus-visible` style delta probing
+- `--no-hover-probe`: Skip interactive `:hover` / `:focus-visible` / `:active` style delta probing
+- `--no-active-probe`: Skip live `:active` (press-and-hold) probing while keeping hover/focus
+- `--max-probes <n>`: Maximum interactive/card targets to probe live (default `12`)
 - `--no-screenshots`: Skip PNG captures
+- `--emit-impeccable`: Emit Stitch/Impeccable-spec `DESIGN.md` (YAML frontmatter + 8 canonical sections) and `.impeccable/design.json` (`schemaVersion: 2`)
+- `--pinned`: Mark the referent visual system as pinned (off-limits to Impeccable restyling commands)
+- `--emit-sdlc`: Emit `design-system.md` matching SDLC's template (pointer form when paired with `--emit-impeccable`, builtin code-pointing form otherwise)
+- `--emit-preview`: Emit a self-contained interactive `preview.html` styleguide (with Light/Dark toggle, swatches, typography, motion/keyframes replay, and `.ds-*` component sandbox)
+- `--tokens-path <path>`: Tokens file path referenced in `design-system.md` and Impeccable prose (default `./tokens.css`)
 
-This produces `<out-dir>/raw/` (`capture.json`, `*.png`, `*.snapshot.yaml`) plus initial compiled artifacts in `<out-dir>/`.
+This produces `<out-dir>/raw/` (`capture.json`, `*.png`, `*.snapshot.yaml`) plus initial compiled artifacts in `<out-dir>/`. Note: `tokens.css` should always be installed alongside `DESIGN.md` so `impeccable doctor` finds no color drift, while `PRODUCT.md` remains owned by `/impeccable init` or SDLC's PRD.
 
 ## 2. Inspect Captured Visuals & Raw Measurements
 
@@ -63,7 +70,7 @@ Review and refine `tokens.dtcg.json`, `tokens.css`, `tailwind.theme.css`, and `t
 
 ## 4. Refine UI Ontology & `DESIGN.md`
 
-Review and enrich `ui-ontology.yaml`, `ui-ontology.json`, and `DESIGN.md` using [../audit-ui-ontology/references/ontology-schema.md](../audit-ui-ontology/references/ontology-schema.md) and [../audit-ui-ontology/references/design-md-template.md](../audit-ui-ontology/references/design-md-template.md):
+Review and enrich `ui-ontology.yaml`, `ui-ontology.json`, and `DESIGN.md` using [../audit-ui-ontology/references/ontology-schema.md](../audit-ui-ontology/references/ontology-schema.md) and [../audit-ui-ontology/references/design-md-template.md](../audit-ui-ontology/references/design-md-template.md) (or [../audit-ui-ontology/references/impeccable-design-md-template.md](../audit-ui-ontology/references/impeccable-design-md-template.md) and [../audit-ui-ontology/references/sdlc-design-system-template.md](../audit-ui-ontology/references/sdlc-design-system-template.md) when using `--emit-impeccable` / `--emit-sdlc`):
 - Verify `designGrammar` (aesthetic thesis, density, grid rhythm, responsive behavior).
 - Verify each component archetype's `anatomy` (named slots and optionality), `variants`, `states` (default/hover/focus/disabled/active), and `composition` (`allowedParents`, `allowedChildren`).
 - Record concrete DO / DON'T reproduction guardrails in `DESIGN.md` anchored to measured values.

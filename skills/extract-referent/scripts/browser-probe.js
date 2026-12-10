@@ -4,8 +4,9 @@
  * Zero external dependencies.
  */
 
-export function probeReferent() {
+export function probeReferent(options = {}) {
   const MAX_ELEMENTS = 1500;
+  const maxProbes = Math.max(1, Math.min(30, Number(options?.maxProbes) || 12));
 
   function toHexByte(n) {
     return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
@@ -50,6 +51,72 @@ export function probeReferent() {
         const a = h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1;
         return { r, g, b, a };
       }
+    }
+
+    function parseAlphaPart(rawAlpha) {
+      if (rawAlpha === undefined) return 1;
+      const val = rawAlpha.endsWith('%') ? parseFloat(rawAlpha) / 100 : parseFloat(rawAlpha);
+      return Number.isNaN(val) ? 1 : Math.max(0, Math.min(1, val));
+    }
+
+    function oklabToRgb(L, a, b, alpha) {
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+      const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+      const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+      const l = l_ * l_ * l_;
+      const m = m_ * m_ * m_;
+      const s = s_ * s_ * s_;
+      const lr = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+      const lg = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+      const lb = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+      const toByte = (v) => {
+        const cl = Math.max(0, Math.min(1, v));
+        const gamma = cl <= 0.0031308 ? 12.92 * cl : 1.055 * Math.pow(cl, 1 / 2.4) - 0.055;
+        return Math.round(Math.max(0, Math.min(1, gamma)) * 255);
+      };
+      return { r: toByte(lr), g: toByte(lg), b: toByte(lb), a: alpha };
+    }
+
+    const oklabM = s.match(
+      /^oklab\(\s*([+-]?[\d.]+%?)\s+([+-]?[\d.]+%?)\s+([+-]?[\d.]+%?)(?:\s*\/\s*([+-]?[\d.]+%?))?\s*\)$/
+    );
+    if (oklabM) {
+      const L = oklabM[1].endsWith('%') ? parseFloat(oklabM[1]) / 100 : parseFloat(oklabM[1]);
+      const a = oklabM[2].endsWith('%') ? (parseFloat(oklabM[2]) / 100) * 0.4 : parseFloat(oklabM[2]);
+      const b = oklabM[3].endsWith('%') ? (parseFloat(oklabM[3]) / 100) * 0.4 : parseFloat(oklabM[3]);
+      if ([L, a, b].some((v) => Number.isNaN(v))) return null;
+      return oklabToRgb(L, a, b, parseAlphaPart(oklabM[4]));
+    }
+
+    const oklchM = s.match(
+      /^oklch\(\s*([+-]?[\d.]+%?)\s+([+-]?[\d.]+%?)\s+([+-]?[\d.]+(?:deg|rad|grad|turn)?|none)(?:\s*\/\s*([+-]?[\d.]+%?))?\s*\)$/
+    );
+    if (oklchM) {
+      const L = oklchM[1].endsWith('%') ? parseFloat(oklchM[1]) / 100 : parseFloat(oklchM[1]);
+      const C = oklchM[2].endsWith('%') ? (parseFloat(oklchM[2]) / 100) * 0.4 : parseFloat(oklchM[2]);
+      let deg = 0;
+      if (oklchM[3] !== 'none') {
+        const rawH = oklchM[3];
+        if (rawH.endsWith('turn')) deg = parseFloat(rawH) * 360;
+        else if (rawH.endsWith('rad')) deg = (parseFloat(rawH) * 180) / Math.PI;
+        else if (rawH.endsWith('grad')) deg = parseFloat(rawH) * 0.9;
+        else deg = parseFloat(rawH);
+      }
+      if ([L, C, deg].some((v) => Number.isNaN(v))) return null;
+      const rad = (deg * Math.PI) / 180;
+      return oklabToRgb(L, C * Math.cos(rad), C * Math.sin(rad), parseAlphaPart(oklchM[4]));
+    }
+
+    const srgbM = s.match(
+      /^color\(\s*srgb\s+([+-]?[\d.]+%?)\s+([+-]?[\d.]+%?)\s+([+-]?[\d.]+%?)(?:\s*\/\s*([+-]?[\d.]+%?))?\s*\)$/
+    );
+    if (srgbM) {
+      const ch = [srgbM[1], srgbM[2], srgbM[3]].map((x) => {
+        const v = x.endsWith('%') ? parseFloat(x) / 100 : parseFloat(x);
+        return Math.round(Math.max(0, Math.min(1, v)) * 255);
+      });
+      if (ch.some((v) => Number.isNaN(v))) return null;
+      return { r: ch[0], g: ch[1], b: ch[2], a: parseAlphaPart(srgbM[4]) };
     }
     return null;
   }
@@ -164,12 +231,36 @@ export function probeReferent() {
         : 'light',
   };
 
-  // 2. Stylesheets (custom properties, @font-face, breakpoints, keyframes)
+  // 2. Stylesheets (custom properties, @font-face, breakpoints, keyframes, state rules)
   const customProperties = [];
   const customPropSeen = new Set();
   const fontFaces = [];
   const breakpointSet = new Set();
   const keyframeSet = new Set();
+  const keyframeRules = [];
+  const stateRules = [];
+  const stateStyleProps = [
+    'background-color',
+    'background',
+    'color',
+    'border-color',
+    'box-shadow',
+    'outline',
+    'outline-color',
+    'outline-offset',
+    'transform',
+    'scale',
+    'translate',
+    'opacity',
+    'filter',
+    'text-decoration',
+    'text-decoration-color',
+    'transition',
+    'animation',
+    'width',
+    'height',
+    'content',
+  ];
   let crossOriginStylesheetsSkipped = 0;
 
   function scanRuleList(rules, mediaCondition) {
@@ -178,12 +269,12 @@ export function probeReferent() {
       if (rule.type === 1) {
         // STYLE_RULE
         const style = rule.style;
+        const sel = rule.selectorText || ':root';
         if (style) {
           for (let i = 0; i < style.length; i++) {
             const prop = style[i];
             if (prop && prop.startsWith('--')) {
               const val = style.getPropertyValue(prop).trim();
-              const sel = rule.selectorText || ':root';
               const key = `${mediaCondition || ''}|${sel}|${prop}|${val}`;
               if (!customPropSeen.has(key)) {
                 customPropSeen.add(key);
@@ -194,6 +285,22 @@ export function probeReferent() {
                   value: val,
                 });
               }
+            }
+          }
+          const pseudoMatches = sel.match(/(?::hover|:focus-visible|:focus|:active|:disabled|::before|::after)\b/g);
+          if (pseudoMatches && stateRules.length < 60) {
+            const styles = {};
+            for (const sp of stateStyleProps) {
+              const val = style.getPropertyValue(sp).trim();
+              if (val) styles[sp] = val;
+            }
+            if (Object.keys(styles).length > 0) {
+              stateRules.push({
+                selector: sel.slice(0, 160),
+                states: Array.from(new Set(pseudoMatches)),
+                media: mediaCondition || null,
+                styles,
+              });
             }
           }
         }
@@ -224,7 +331,18 @@ export function probeReferent() {
         }
       } else if (rule.type === 7) {
         // KEYFRAMES_RULE
-        if (rule.name) keyframeSet.add(rule.name);
+        if (rule.name) {
+          keyframeSet.add(rule.name);
+          if (keyframeRules.length < 20) {
+            const stops = Array.from(rule.cssRules || [])
+              .slice(0, 8)
+              .map((kr) => ({
+                keyText: kr.keyText || '',
+                cssText: (kr.style?.cssText || '').slice(0, 240),
+              }));
+            keyframeRules.push({ name: rule.name, stops });
+          }
+        }
       }
     }
   }
@@ -284,6 +402,11 @@ export function probeReferent() {
     durations: {},
     easings: {},
     properties: {},
+    animations: {
+      names: {},
+      durations: {},
+      easings: {},
+    },
   };
 
   function addCount(obj, key, amount = 1) {
@@ -500,7 +623,7 @@ export function probeReferent() {
       }
     }
 
-    // Motion
+    // Motion (transitions + animations)
     if (cs.transitionDuration && cs.transitionDuration !== '0s') {
       for (const d of cs.transitionDuration.split(',')) {
         const clean = d.trim();
@@ -513,6 +636,20 @@ export function probeReferent() {
       for (const p of (cs.transitionProperty || '').split(',')) {
         const clean = p.trim();
         if (clean && clean !== 'none') addCount(motionStats.properties, clean);
+      }
+    }
+    if (cs.animationName && cs.animationName !== 'none') {
+      for (const n of cs.animationName.split(',')) {
+        const clean = n.trim();
+        if (clean && clean !== 'none') addCount(motionStats.animations.names, clean);
+      }
+      for (const d of (cs.animationDuration || '').split(',')) {
+        const clean = d.trim();
+        if (clean && clean !== '0s') addCount(motionStats.animations.durations, clean);
+      }
+      for (const e of (cs.animationTimingFunction || '').split(',')) {
+        const clean = e.trim();
+        if (clean) addCount(motionStats.animations.easings, clean);
       }
     }
 
@@ -660,6 +797,7 @@ export function probeReferent() {
 
   // Repeating sibling structural fingerprint detector for cards/tiles
   const cardContainers = document.querySelectorAll('main, section, ul, ol, div');
+  const cardProbeEls = [];
   let checkedContainers = 0;
   for (const container of cardContainers) {
     if (checkedContainers >= 150) break;
@@ -677,6 +815,7 @@ export function probeReferent() {
     }
     for (const [fp, items] of fpBuckets.entries()) {
       if (items.length >= 2 && (fp.includes('h') || fp.includes('img') || fp.includes('p'))) {
+        if (cardProbeEls.length < 6) cardProbeEls.push(items[0]);
         for (const item of items.slice(0, 12)) {
           addComponentSample('card', item, ['container']);
         }
@@ -684,31 +823,52 @@ export function probeReferent() {
     }
   }
 
-  // Interactive probe selectors (up to 6 distinct selectors for hover/focus probing)
+  // Balanced interactive & card probe selectors (quota across archetypes, then backfill)
   const probeTargets = [];
   const seenProbe = new Set();
-  for (const q of [
-    'button, [role="button"], input[type="submit"]',
-    'header a[href], nav a[href], main a[href]',
-    'input:not([type="hidden"]), textarea, select',
-  ]) {
-    for (const el of document.querySelectorAll(q)) {
-      if (probeTargets.length >= 6) break;
-      const cs = getComputedStyle(el);
-      const r = el.getBoundingClientRect();
-      if (cs.display === 'none' || cs.visibility === 'hidden' || r.width <= 0 || r.height <= 0) {
-        continue;
-      }
-      const sel = buildSelector(el);
-      if (sel && !seenProbe.has(sel)) {
-        seenProbe.add(sel);
-        probeTargets.push({
-          selector: sel,
-          tag: el.tagName.toLowerCase(),
-          text: (el.textContent || el.getAttribute('placeholder') || '').trim().slice(0, 40),
-        });
+  const perCategoryCap = Math.max(2, Math.ceil(maxProbes / 4));
+  const categoryLists = [
+    ['button', Array.from(document.querySelectorAll('button, [role="button"], input[type="submit"], input[type="button"]'))],
+    ['link', Array.from(document.querySelectorAll('header a[href], nav a[href], main a[href], a[href]'))],
+    ['input', Array.from(document.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select'))],
+    ['tab', Array.from(document.querySelectorAll('[role="tab"]'))],
+    ['card', cardProbeEls],
+  ];
+  const overflowPool = [];
+
+  function makeProbeCandidate(archetype, el) {
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (cs.display === 'none' || cs.visibility === 'hidden' || r.width <= 0 || r.height <= 0) {
+      return null;
+    }
+    const sel = buildSelector(el);
+    if (!sel || seenProbe.has(sel)) return null;
+    seenProbe.add(sel);
+    return {
+      selector: sel,
+      tag: el.tagName.toLowerCase(),
+      archetype,
+      text: (el.textContent || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+    };
+  }
+
+  for (const [archetype, els] of categoryLists) {
+    let added = 0;
+    for (const el of els) {
+      const cand = makeProbeCandidate(archetype, el);
+      if (!cand) continue;
+      if (added < perCategoryCap && probeTargets.length < maxProbes) {
+        probeTargets.push(cand);
+        added++;
+      } else if (overflowPool.length < maxProbes * 2) {
+        overflowPool.push(cand);
       }
     }
+  }
+  for (const cand of overflowPool) {
+    if (probeTargets.length >= maxProbes) break;
+    probeTargets.push(cand);
   }
 
   const components = Array.from(componentGroups.values()).map((g) => ({
@@ -730,6 +890,8 @@ export function probeReferent() {
       fontFaces,
       breakpoints: Array.from(breakpointSet),
       keyframes: Array.from(keyframeSet),
+      keyframeRules,
+      stateRules,
       crossOriginStylesheetsSkipped,
     },
     computed: {

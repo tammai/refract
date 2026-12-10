@@ -1,0 +1,619 @@
+{
+  "$extensions": {
+    "referent": {
+      "url": "https://minimal-saas.example.com",
+      "capturedAt": "2026-12-10T00:00:00.000Z",
+      "primaryState": "desktop-light",
+      "darkState": "desktop-dark"
+    }
+  },
+  "primitive": {
+    "color": {
+      "$type": "color",
+      "brand-primary": {
+        "$value": "#2563eb",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "cssVar(--brand-primary)"
+          }
+        }
+      },
+      "brand-secondary": {
+        "$value": "#10b981",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "cssVar(--brand-secondary)"
+          }
+        }
+      },
+      "status-success": {
+        "$value": "#16a34a",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "cssVar(--status-success)"
+          }
+        }
+      },
+      "status-danger": {
+        "$value": "#dc2626",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "cssVar(--status-danger)"
+          }
+        }
+      },
+      "canvas-bg": {
+        "$value": "#ffffff",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "computed"
+          }
+        }
+      },
+      "ink-primary": {
+        "$value": "#0f172a",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "computed"
+          }
+        }
+      },
+      "ink-secondary": {
+        "$value": "#475569",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "computed"
+          }
+        }
+      },
+      "ink-inverse": {
+        "$value": "#f8fafc",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "computed"
+          }
+        }
+      },
+      "line-default": {
+        "$value": "#e2e8f0",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "computed"
+          }
+        }
+      },
+      "palette-1": {
+        "$value": "#f1f5f9",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "computed:background"
+          }
+        }
+      },
+      "dark-surface-canvas": {
+        "$value": "#0b1120",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "dark-mode"
+          }
+        }
+      },
+      "dark-text-secondary": {
+        "$value": "#94a3b8",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "dark-mode"
+          }
+        }
+      },
+      "dark-text-link": {
+        "$value": "#60a5fa",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "dark-mode"
+          }
+        }
+      },
+      "dark-border-default": {
+        "$value": "#334155",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "dark-mode"
+          }
+        }
+      },
+      "dark-accent-primary": {
+        "$value": "#3b82f6",
+        "$extensions": {
+          "referent": {
+            "provenance": "measured",
+            "source": "dark-mode"
+          }
+        }
+      }
+    },
+    "fontFamily": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": [
+          "Inter",
+          "-apple-system",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$value": [
+          "JetBrains Mono",
+          "monospace"
+        ]
+      }
+    },
+    "fontSize": {
+      "$type": "dimension",
+      "size-48px": {
+        "$value": "48px"
+      },
+      "size-28px": {
+        "$value": "28px"
+      },
+      "size-18px": {
+        "$value": "18px"
+      },
+      "size-16px": {
+        "$value": "16px"
+      },
+      "size-14px": {
+        "$value": "14px"
+      },
+      "size-13px": {
+        "$value": "13px"
+      }
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "w700": {
+        "$value": 700
+      },
+      "w600": {
+        "$value": 600
+      },
+      "w400": {
+        "$value": 400
+      },
+      "w500": {
+        "$value": 500
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "lh-1_13": {
+        "$value": 1.13
+      },
+      "lh-1_29": {
+        "$value": 1.29
+      },
+      "lh-1_44": {
+        "$value": 1.44
+      },
+      "lh-1_5": {
+        "$value": 1.5
+      },
+      "lh-1_43": {
+        "$value": 1.43
+      },
+      "lh-1_38": {
+        "$value": 1.38
+      },
+      "lh-1_54": {
+        "$value": 1.54
+      }
+    },
+    "space": {
+      "$type": "dimension",
+      "s1": {
+        "$value": "8px"
+      },
+      "s2": {
+        "$value": "12px"
+      },
+      "s3": {
+        "$value": "16px"
+      },
+      "s4": {
+        "$value": "24px"
+      },
+      "s5": {
+        "$value": "32px"
+      },
+      "s6": {
+        "$value": "48px"
+      }
+    },
+    "radius": {
+      "$type": "dimension",
+      "none": {
+        "$value": "0px"
+      },
+      "sm": {
+        "$value": "4px"
+      },
+      "md": {
+        "$value": "8px"
+      },
+      "lg": {
+        "$value": "16px"
+      },
+      "full": {
+        "$value": "9999px"
+      }
+    },
+    "borderWidth": {
+      "$type": "dimension",
+      "w1": {
+        "$value": "1px"
+      }
+    },
+    "shadow": {
+      "$type": "shadow",
+      "sm": {
+        "$value": {
+          "color": "#0f172a0f",
+          "offsetX": "0",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        }
+      },
+      "md": {
+        "$value": {
+          "color": "#0f172a14",
+          "offsetX": "0",
+          "offsetY": "8px",
+          "blur": "24px",
+          "spread": "0px"
+        }
+      }
+    },
+    "duration": {
+      "$type": "duration",
+      "d1": {
+        "$value": "150ms"
+      },
+      "d2": {
+        "$value": "240ms"
+      },
+      "d3": {
+        "$value": "320ms"
+      }
+    },
+    "easing": {
+      "$type": "string",
+      "e1": {
+        "$value": "cubic-bezier(0.2, 0, 0, 1)"
+      },
+      "e2": {
+        "$value": "ease-out"
+      }
+    },
+    "breakpoint": {
+      "$type": "dimension",
+      "bp1": {
+        "$value": "768px"
+      },
+      "bp2": {
+        "$value": "1024px"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "surface": {
+        "canvas": {
+          "$type": "color",
+          "$value": "{primitive.color.canvas-bg}",
+          "$description": "Measured surface canvas color (#ffffff)"
+        }
+      },
+      "text": {
+        "primary": {
+          "$type": "color",
+          "$value": "{primitive.color.ink-primary}",
+          "$description": "Measured text primary color (#0f172a)"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "{primitive.color.ink-secondary}",
+          "$description": "Measured text secondary color (#475569)"
+        },
+        "inverse": {
+          "$type": "color",
+          "$value": "{primitive.color.ink-inverse}",
+          "$description": "Measured text inverse color (#f8fafc)"
+        },
+        "link": {
+          "$type": "color",
+          "$value": "{primitive.color.brand-primary}",
+          "$description": "Measured text link color (#2563eb)"
+        }
+      },
+      "border": {
+        "default": {
+          "$type": "color",
+          "$value": "{primitive.color.line-default}",
+          "$description": "Measured border default color (#e2e8f0)"
+        }
+      },
+      "accent": {
+        "primary": {
+          "$type": "color",
+          "$value": "{primitive.color.brand-primary}",
+          "$description": "Measured accent primary color (#2563eb)"
+        },
+        "onPrimary": {
+          "$type": "color",
+          "$value": "{primitive.color.canvas-bg}",
+          "$description": "Measured accent onPrimary color (#ffffff)"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "{primitive.color.brand-secondary}",
+          "$description": "Measured accent secondary color (#10b981)"
+        }
+      },
+      "status": {
+        "success": {
+          "$type": "color",
+          "$value": "{primitive.color.status-success}",
+          "$description": "Detected success status color (#16a34a)"
+        },
+        "danger": {
+          "$type": "color",
+          "$value": "{primitive.color.status-danger}",
+          "$description": "Detected danger status color (#dc2626)"
+        }
+      }
+    },
+    "typography": {
+      "display": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.sans}",
+          "fontSize": "{primitive.fontSize.size-48px}",
+          "fontWeight": "{primitive.fontWeight.w700}",
+          "lineHeight": "{primitive.lineHeight.lh-1_13}",
+          "letterSpacing": "-0.025em"
+        }
+      },
+      "h2": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.sans}",
+          "fontSize": "{primitive.fontSize.size-28px}",
+          "fontWeight": "{primitive.fontWeight.w600}",
+          "lineHeight": "{primitive.lineHeight.lh-1_29}",
+          "letterSpacing": "-0.015em"
+        }
+      },
+      "h3": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.sans}",
+          "fontSize": "{primitive.fontSize.size-18px}",
+          "fontWeight": "{primitive.fontWeight.w600}",
+          "lineHeight": "{primitive.lineHeight.lh-1_44}",
+          "letterSpacing": "0px"
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.sans}",
+          "fontSize": "{primitive.fontSize.size-16px}",
+          "fontWeight": "{primitive.fontWeight.w400}",
+          "lineHeight": "{primitive.lineHeight.lh-1_5}",
+          "letterSpacing": "0px"
+        }
+      },
+      "label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.sans}",
+          "fontSize": "{primitive.fontSize.size-14px}",
+          "fontWeight": "{primitive.fontWeight.w600}",
+          "lineHeight": "{primitive.lineHeight.lh-1_43}",
+          "letterSpacing": "0px"
+        }
+      },
+      "bodySm": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.sans}",
+          "fontSize": "{primitive.fontSize.size-13px}",
+          "fontWeight": "{primitive.fontWeight.w400}",
+          "lineHeight": "{primitive.lineHeight.lh-1_38}",
+          "letterSpacing": "0px"
+        }
+      },
+      "code": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.fontFamily.mono}",
+          "fontSize": "{primitive.fontSize.size-13px}",
+          "fontWeight": "{primitive.fontWeight.w500}",
+          "lineHeight": "{primitive.lineHeight.lh-1_54}",
+          "letterSpacing": "0px"
+        }
+      }
+    },
+    "space": {
+      "8px": {
+        "$type": "dimension",
+        "$value": "{primitive.space.s1}"
+      },
+      "12px": {
+        "$type": "dimension",
+        "$value": "{primitive.space.s2}"
+      },
+      "16px": {
+        "$type": "dimension",
+        "$value": "{primitive.space.s3}"
+      },
+      "24px": {
+        "$type": "dimension",
+        "$value": "{primitive.space.s4}"
+      },
+      "32px": {
+        "$type": "dimension",
+        "$value": "{primitive.space.s5}"
+      },
+      "48px": {
+        "$type": "dimension",
+        "$value": "{primitive.space.s6}"
+      }
+    },
+    "radius": {
+      "none": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.none}"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.sm}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.md}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.lg}"
+      },
+      "full": {
+        "$type": "dimension",
+        "$value": "{primitive.radius.full}"
+      }
+    },
+    "elevation": {
+      "sm": {
+        "$type": "shadow",
+        "$value": "{primitive.shadow.sm}"
+      },
+      "md": {
+        "$type": "shadow",
+        "$value": "{primitive.shadow.md}"
+      }
+    },
+    "motion": {
+      "duration": {
+        "fast": {
+          "$type": "duration",
+          "$value": "{primitive.duration.d1}"
+        },
+        "normal": {
+          "$type": "duration",
+          "$value": "{primitive.duration.d2}"
+        },
+        "slow": {
+          "$type": "duration",
+          "$value": "{primitive.duration.d3}"
+        }
+      },
+      "easing": {
+        "default": {
+          "$type": "string",
+          "$value": "{primitive.easing.e1}"
+        },
+        "emphasis": {
+          "$type": "string",
+          "$value": "{primitive.easing.e2}"
+        }
+      }
+    }
+  },
+  "component": {
+    "button": {
+      "primary": {
+        "bg": {
+          "$type": "color",
+          "$value": "{semantic.color.accent.primary}"
+        },
+        "text": {
+          "$type": "color",
+          "$value": "{primitive.color.canvas-bg}"
+        },
+        "radius": {
+          "$type": "dimension",
+          "$value": "{semantic.radius.md}"
+        }
+      }
+    },
+    "card": {
+      "bg": {
+        "$type": "color",
+        "$value": "{primitive.color.ink-inverse}"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "16px"
+      }
+    }
+  },
+  "modes": {
+    "dark": {
+      "color": {
+        "surface": {
+          "canvas": {
+            "$type": "color",
+            "$value": "{primitive.color.dark-surface-canvas}",
+            "$description": "Dark mode override for surface.canvas (#0b1120)"
+          }
+        },
+        "text": {
+          "primary": {
+            "$type": "color",
+            "$value": "{primitive.color.ink-inverse}",
+            "$description": "Dark mode override for text.primary (#f8fafc)"
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": "{primitive.color.dark-text-secondary}",
+            "$description": "Dark mode override for text.secondary (#94a3b8)"
+          },
+          "link": {
+            "$type": "color",
+            "$value": "{primitive.color.dark-text-link}",
+            "$description": "Dark mode override for text.link (#60a5fa)"
+          }
+        },
+        "border": {
+          "default": {
+            "$type": "color",
+            "$value": "{primitive.color.dark-border-default}",
+            "$description": "Dark mode override for border.default (#334155)"
+          }
+        },
+        "accent": {
+          "primary": {
+            "$type": "color",
+            "$value": "{primitive.color.dark-accent-primary}",
+            "$description": "Dark mode override for accent.primary (#3b82f6)"
+          }
+        }
+      }
+    }
+  }
+}

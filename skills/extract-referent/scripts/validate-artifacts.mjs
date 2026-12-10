@@ -221,16 +221,236 @@ function validateOntologyYaml(yamlPath) {
   return errors;
 }
 
+const STITCH_ALLOWED_TOP = new Set([
+  'name',
+  'description',
+  'world',
+  'colors',
+  'typography',
+  'rounded',
+  'spacing',
+  'components',
+]);
+
+const STITCH_ALLOWED_COMP_PROPS = new Set([
+  'backgroundColor',
+  'textColor',
+  'typography',
+  'rounded',
+  'padding',
+  'size',
+  'height',
+  'width',
+]);
+
+const STITCH_CANONICAL_SECTIONS = [
+  'Overview',
+  'Colors',
+  'Typography',
+  'Layout',
+  'Elevation & Depth',
+  'Shapes',
+  'Components',
+  "Do's and Don'ts",
+];
+
+function parseFrontmatterScalar(raw) {
+  const s = raw.trim();
+  if (!s) return '';
+  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+    if (s.startsWith('"')) {
+      try {
+        return JSON.parse(s);
+      } catch {
+        return s.slice(1, -1);
+      }
+    }
+    return s.slice(1, -1);
+  }
+  if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+  if (s === 'true') return true;
+  if (s === 'false') return false;
+  return s;
+}
+
+function unquoteKey(rawKey) {
+  const k = rawKey.trim();
+  if ((k.startsWith('"') && k.endsWith('"')) || (k.startsWith("'") && k.endsWith("'"))) {
+    return k.slice(1, -1);
+  }
+  return k;
+}
+
+function parseSimpleYamlMap(yamlText) {
+  const root = {};
+  const stack = [{ indent: -1, obj: root }];
+  for (const rawLine of yamlText.split(/\r?\n/)) {
+    if (!rawLine.trim() || rawLine.trim().startsWith('#')) continue;
+    const indent = rawLine.match(/^ */)[0].length;
+    const trimmed = rawLine.trim();
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx === -1) continue;
+    const key = unquoteKey(trimmed.slice(0, colonIdx));
+    const rest = trimmed.slice(colonIdx + 1).trim();
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) {
+      stack.pop();
+    }
+    const parent = stack[stack.length - 1].obj;
+    if (!rest) {
+      parent[key] = {};
+      stack.push({ indent, obj: parent[key] });
+    } else {
+      parent[key] = parseFrontmatterScalar(rest);
+    }
+  }
+  return root;
+}
+
 function validateDesignMd(mdPath) {
   const errors = [];
   if (!fs.existsSync(mdPath)) return ['Missing DESIGN.md'];
   const raw = fs.readFileSync(mdPath, 'utf8').trim();
   if (!raw) return ['DESIGN.md is empty'];
   if (/\{\{[^}]+\}\}/.test(raw)) errors.push('DESIGN.md contains unresolved {{...}} placeholders');
-  for (const heading of ['Color', 'Typography', 'Layout', 'Component', 'Rules']) {
+
+  for (const heading of ['Color', 'Typography', 'Layout', 'Component']) {
     if (!new RegExp(`^#{1,3} .*${heading}`, 'mi').test(raw)) {
       errors.push(`DESIGN.md missing required section containing "${heading}"`);
     }
+  }
+  if (!/^#{1,3} .*(?:Rules|Do's and Don'ts)/mi.test(raw)) {
+    errors.push('DESIGN.md missing required rules section ("Rules" or "Do\'s and Don\'ts")');
+  }
+
+  const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n([\s\S]*))?$/);
+  if (fmMatch) {
+    const fm = parseSimpleYamlMap(fmMatch[1]);
+    for (const key of Object.keys(fm)) {
+      if (!STITCH_ALLOWED_TOP.has(key)) {
+        errors.push(`DESIGN.md frontmatter contains unsupported top-level key "${key}"`);
+      }
+    }
+    if (fm.components && typeof fm.components === 'object') {
+      for (const [compName, compObj] of Object.entries(fm.components)) {
+        if (!compObj || typeof compObj !== 'object') continue;
+        for (const [prop, val] of Object.entries(compObj)) {
+          if (!STITCH_ALLOWED_COMP_PROPS.has(prop)) {
+            errors.push(`DESIGN.md frontmatter components.${compName} has unsupported prop "${prop}"`);
+          }
+          if (typeof val === 'string') {
+            const refM = val.match(/^\{([^.]+)\.([^}]+)\}$/);
+            if (refM) {
+              const [, grp, refKey] = refM;
+              if (!fm[grp] || typeof fm[grp] !== 'object' || !(refKey in fm[grp])) {
+                errors.push(`DESIGN.md frontmatter broken ref "${val}" in components.${compName}.${prop}`);
+              }
+            }
+          }
+        }
+      }
+    }
+    const body = fmMatch[2] || '';
+    const h2s = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+    let lastIdx = -1;
+    for (const h of h2s) {
+      const idx = STITCH_CANONICAL_SECTIONS.indexOf(h);
+      if (idx !== -1) {
+        if (idx < lastIdx) {
+          errors.push(`DESIGN.md canonical section "## ${h}" is out of order`);
+        }
+        lastIdx = idx;
+      }
+    }
+    const secBlock = body.match(/^### Secondary\r?\n([\s\S]*?)(?=^## |\n### |$)/m);
+    if (secBlock && !secBlock[1].trim()) {
+      errors.push('DESIGN.md contains an empty "### Secondary" section');
+    }
+  }
+  return errors;
+}
+
+function validateImpeccableSidecar(sidecarPath) {
+  const errors = [];
+  let obj;
+  try {
+    obj = JSON.parse(fs.readFileSync(sidecarPath, 'utf8'));
+  } catch (e) {
+    return [`.impeccable/design.json invalid JSON: ${e.message}`];
+  }
+  if (obj.schemaVersion !== 2) {
+    errors.push(`.impeccable/design.json expected schemaVersion 2, got ${obj.schemaVersion}`);
+  }
+  if (!obj.title || !obj.generatedAt) {
+    errors.push('.impeccable/design.json missing title or generatedAt');
+  }
+  if (!obj.extensions || typeof obj.extensions !== 'object') {
+    errors.push('.impeccable/design.json missing extensions object');
+  } else {
+    for (const k of ['colorMeta', 'typographyMeta', 'shadows', 'motion', 'breakpoints']) {
+      if (!(k in obj.extensions)) {
+        errors.push(`.impeccable/design.json extensions missing "${k}"`);
+      }
+    }
+    for (const [slug, meta] of Object.entries(obj.extensions.colorMeta || {})) {
+      if (!meta?.role || !meta?.displayName || !Array.isArray(meta?.tonalRamp) || meta.tonalRamp.length < 2) {
+        errors.push(`.impeccable/design.json colorMeta.${slug} missing role, displayName, or tonalRamp`);
+      }
+    }
+  }
+  if (!Array.isArray(obj.components) || obj.components.length === 0) {
+    errors.push('.impeccable/design.json components must be a non-empty array');
+  } else {
+    for (const [idx, comp] of obj.components.entries()) {
+      for (const req of ['name', 'kind', 'html', 'css']) {
+        if (!comp?.[req]) errors.push(`.impeccable/design.json components[${idx}] missing "${req}"`);
+      }
+      if (comp?.css && !/\.ds-[a-z0-9-]+/i.test(comp.css)) {
+        errors.push(`.impeccable/design.json components[${idx}].css missing .ds-* scoped class`);
+      }
+    }
+  }
+  if (!obj.narrative || typeof obj.narrative !== 'object') {
+    errors.push('.impeccable/design.json missing narrative object');
+  } else {
+    for (const k of ['northStar', 'overview', 'keyCharacteristics', 'rules', 'dos', 'donts']) {
+      if (!(k in obj.narrative)) {
+        errors.push(`.impeccable/design.json narrative missing "${k}"`);
+      }
+    }
+  }
+  return errors;
+}
+
+function validateSdlcDesignSystemMd(sdlcPath) {
+  const errors = [];
+  const raw = fs.readFileSync(sdlcPath, 'utf8').trim();
+  if (!raw) return ['design-system.md is empty'];
+  if (/\{\{[^}]+\}\}/.test(raw)) errors.push('design-system.md contains unresolved {{...}} placeholders');
+  const isPointer = /impeccable mode:/i.test(raw) && raw.includes('DESIGN.md') && raw.includes('.impeccable/design.json');
+  if (!isPointer) {
+    for (const heading of ['Source of truth', 'Tokens', 'Components to reuse', 'Patterns', "Don't", 'Changing the system']) {
+      if (!new RegExp(`^## ${heading}$`, 'm').test(raw)) {
+        errors.push(`design-system.md missing required section "## ${heading}"`);
+      }
+    }
+  }
+  return errors;
+}
+
+function validatePreviewHtml(htmlPath) {
+  const errors = [];
+  const raw = fs.readFileSync(htmlPath, 'utf8').trim();
+  if (!raw) return ['preview.html is empty'];
+  if (!/^<!doctype html>/i.test(raw)) errors.push('preview.html missing <!doctype html> declaration');
+  if (!raw.includes('<style>') || !raw.includes('</html>')) {
+    errors.push('preview.html missing <style> or closing </html>');
+  }
+  if (/\{\{[^}]+\}\}/.test(raw)) errors.push('preview.html contains unresolved {{...}} placeholders');
+  if (/\b(NaN|undefined|\[object Object\])\b/.test(raw)) {
+    errors.push('preview.html contains invalid literal (NaN/undefined/[object Object])');
+  }
+  if (!raw.includes('theme-toggle') || !/--color-[a-z0-9-]+\s*:/.test(raw)) {
+    errors.push('preview.html missing theme toggle control or embedded CSS variables');
   }
   return errors;
 }
@@ -252,6 +472,19 @@ async function main() {
     ['DESIGN.md', validateDesignMd(path.join(outDir, 'DESIGN.md'))],
   ];
 
+  const sidecarPath = path.join(outDir, '.impeccable', 'design.json');
+  if (fs.existsSync(sidecarPath)) {
+    checks.push(['.impeccable/design.json', validateImpeccableSidecar(sidecarPath)]);
+  }
+  const sdlcPath = path.join(outDir, 'design-system.md');
+  if (fs.existsSync(sdlcPath)) {
+    checks.push(['design-system.md', validateSdlcDesignSystemMd(sdlcPath)]);
+  }
+  const previewPath = path.join(outDir, 'preview.html');
+  if (fs.existsSync(previewPath)) {
+    checks.push(['preview.html', validatePreviewHtml(previewPath)]);
+  }
+
   let totalErrors = 0;
   console.log(`\n[validate] Artifact Validation Report (${outDir})`);
   for (const [name, errs] of checks) {
@@ -268,7 +501,7 @@ async function main() {
     console.error(`[validate] Failed with ${totalErrors} error(s).`);
     process.exit(1);
   }
-  console.log('[validate] All 7 artifacts passed.');
+  console.log(`[validate] All ${checks.length} artifacts passed.`);
 }
 
 main().catch((err) => {

@@ -138,3 +138,5 @@ An agent-ready markdown blueprint containing 7 required sections:
 - **Antigravity**: Copy or distill rules into `.agents/rules/design-system.md`, or reference `DESIGN.md` in workspace prompts.
 - **Codex**: Reference `DESIGN.md` from your repository's root `AGENTS.md`.
 - **Cursor**: Convert or reference `DESIGN.md` inside `.cursor/rules/design-system.mdc` (using `alwaysApply: false` and `globs` such as `src/components/**/*`).
+- **Impeccable & SDLC**: Pass `--emit-impeccable` (plus optional `--pinned`) to emit Stitch/Impeccable-spec `DESIGN.md` (YAML frontmatter + 8 canonical sections) and `.impeccable/design.json` (`schemaVersion: 2`), and `--emit-sdlc [--tokens-path <path>]` to emit SDLC's `design-system.md`. Install `tokens.css` alongside `DESIGN.md` to avoid `impeccable doctor` color drift; `PRODUCT.md` remains owned by `/impeccable init` / SDLC's PRD.
+- **Interactive Preview (`--emit-preview`)**: Generates a standalone `preview.html` styleguide with Light/Dark toggle, WCAG badges, `@keyframes` replay, and `.ds-*` component sandbox (see [`examples/minimal-saas/`](https://github.com/tammai/refract/tree/main/examples/minimal-saas)).

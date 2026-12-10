@@ -33,9 +33,16 @@ node skills/extract-referent/scripts/capture-referent.mjs "<url>" \
 | `--modes <list>` | `light,dark` | Color schemes emulated via `prefers-color-scheme` |
 | `--all-matrix` | `false` | Capture every `viewport × mode` pair (default captures `desktop-light`, `desktop-dark`, `mobile-light`) |
 | `--wait <ms>` | `1000` | Extra settle delay after `document.fonts.ready` / resize / mode switch |
-| `--no-hover-probe` | `false` | Skip live Playwright `:hover` / `:focus-visible` style probing |
+| `--no-hover-probe` | `false` | Skip live `:hover` / `:focus-visible` / `:active` style probing |
+| `--no-active-probe` | `false` | Skip live `:active` (press-and-hold) probing while keeping hover/focus |
+| `--max-probes <n>` | `12` | Maximum interactive/card targets to probe live |
 | `--no-screenshots` | `false` | Skip PNG screenshot generation |
 | `--compile` | `false` | Automatically run `compile-artifacts.mjs` and `validate-artifacts.mjs` |
+| `--emit-impeccable` | `false` | Emit Stitch/Impeccable-spec `DESIGN.md` + `.impeccable/design.json` |
+| `--pinned` | `false` | Mark referent system as pinned (off-limits to Impeccable restyling commands) |
+| `--emit-sdlc` | `false` | Emit SDLC `design-system.md` (pointer in Impeccable mode, builtin otherwise) |
+| `--emit-preview` | `false` | Emit self-contained interactive `preview.html` styleguide |
+| `--tokens-path <path>` | `./tokens.css` | Tokens file path referenced in SDLC `design-system.md` and Impeccable prose |
 
 ### Common Capture Recipes
 

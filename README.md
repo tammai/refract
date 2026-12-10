@@ -143,6 +143,13 @@ Every run produces raw multi-state captures in `raw/` plus **7 validated artifac
 | `ui-ontology.json` | Machine-readable JSON mirror of the UI ontology |
 | `DESIGN.md` | Agent-ready design specification with concrete DO / DON'T reproduction rules |
 
+Optional integration exports (`--emit-impeccable`, `--pinned`, `--emit-sdlc`, `--emit-preview`, `--tokens-path <path>`):
+- **`--emit-impeccable`** (optional `--pinned`): Emits Stitch/Impeccable-spec `DESIGN.md` (YAML frontmatter + 8 canonical sections) and `.impeccable/design.json` (`schemaVersion: 2`).
+- **`--emit-sdlc`**: Emits `design-system.md` matching SDLC's template (pointer form in Impeccable mode, builtin code-pointing form otherwise).
+- **`--emit-preview`**: Emits a self-contained interactive `preview.html` styleguide (Light/Dark toggle, WCAG badges, `@keyframes` replay, `.ds-*` sandbox).
+
+See [**`examples/minimal-saas/`**](examples/minimal-saas/README.md) for a complete 10-artifact golden output bundle.
+
 ---
 
 ## Documentation & Guides

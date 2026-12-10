@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
+### Added
+- `--emit-impeccable`, `--pinned`, `--emit-sdlc`, `--emit-preview`, and `--tokens-path` export options in `compile-artifacts.mjs` and `capture-referent.mjs` to generate Stitch/Impeccable-spec `DESIGN.md` (YAML frontmatter + 8 canonical headings), `.impeccable/design.json` (`schemaVersion: 2` with OKLCH `tonalRamp` and `.ds-*` component previews), SDLC `design-system.md` (pointer or builtin form), and a self-contained interactive `preview.html` styleguide.
+- Impeccable and SDLC reference templates (`skills/audit-ui-ontology/references/impeccable-design-md-template.md`, `sdlc-design-system-template.md`) and a complete 10-artifact golden example bundle (`examples/minimal-saas/`) wired into CI.
+- Validation support in `validate-artifacts.mjs` and CI (`.github/workflows/validate.yml`) for Stitch YAML frontmatter rules, `.impeccable/design.json`, SDLC `design-system.md`, and `preview.html`.
+- Enhanced motion and state extraction: pure-JS `oklch()`/`oklab()`/`color(srgb)` color parsing, CSSOM `@keyframes` bodies and `:hover`/`:focus-visible`/`:active`/`:disabled`/`::before`/`::after` rules, live `:active` and pseudo-element hover probing (`--max-probes`, `--no-active-probe`), balanced archetype probe quotas (including cards), semantic motion tokens, `--duration-*`/`--ease-*`/`@keyframes`/`prefers-reduced-motion` output in `tokens.css` & Tailwind themes, and `ariaStates` preservation in `ui-ontology.*`.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

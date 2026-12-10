@@ -42,8 +42,9 @@ When asked to compare two captured referent directories (`<dir-a>` and `<dir-b>`
 
 ## 3. Generate Coding-Agent Reproduction Rules
 
-When asked to turn a capture into project rules (`DESIGN.md`, `AGENTS.md`, `.agents/rules/design-system.md`, or `.cursor/rules/design-system.mdc`):
-- Populate every section of [design-md-template.md](references/design-md-template.md) with concrete measured values and token names.
+When asked to turn a capture into project rules (`DESIGN.md`, `AGENTS.md`, `.agents/rules/design-system.md`, `.cursor/rules/design-system.mdc`, or SDLC/Impeccable handoff artifacts):
+- Populate every section of [design-md-template.md](references/design-md-template.md) with concrete measured values and token names (or compile directly with `--emit-impeccable --pinned --emit-sdlc` using [impeccable-design-md-template.md](references/impeccable-design-md-template.md) and [sdlc-design-system-template.md](references/sdlc-design-system-template.md) when handing off to Impeccable or `~/github/sdlc`).
+- For Impeccable-format `DESIGN.md` (with YAML frontmatter + 8 canonical headings), refine qualitative copy (`Creative North Star`, descriptive color names, `Named Rules`) while keeping frontmatter tokens normative and `PRODUCT.md` owned by `/impeccable init` / SDLC PRD; keep `tokens.css` installed alongside `DESIGN.md` to avoid `impeccable doctor` color drift.
 - Include explicit **DO** and **DON'T** rules that prevent common LLM drift (wrong font weights, over-rounded corners, generic Tailwind colors replacing referent tokens, missing dark-mode pairs).
 - Run `validate-artifacts.mjs` after any edits:
 

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Refract Styleguide — Minimal SaaS</title>
+  <style>
+/* Generated from https://minimal-saas.example.com (2026-12-10T00:00:00.000Z) */
+:root {
+  --color-surface-canvas: #ffffff;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-inverse: #f8fafc;
+  --color-text-link: #2563eb;
+  --color-border-default: #e2e8f0;
+  --color-accent-primary: #2563eb;
+  --color-accent-onprimary: #ffffff;
+  --color-accent-secondary: #10b981;
+  --color-status-success: #16a34a;
+  --color-status-danger: #dc2626;
+  --font-sans: Inter, -apple-system, sans-serif;
+  --font-mono: JetBrains Mono, monospace;
+  --space-8px: 8px;
+  --space-12px: 12px;
+  --space-16px: 16px;
+  --space-24px: 24px;
+  --space-32px: 32px;
+  --space-48px: 48px;
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+  --border-width-w1: 1px;
+  --shadow-sm: 0 1px 2px 0px #0f172a0f;
+  --shadow-md: 0 8px 24px 0px #0f172a14;
+  --blur-sm: blur(8px);
+  --z-layer-1: 40;
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-slow: 320ms;
+  --ease-default: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasis: ease-out;
+
+  /* Measured referent custom properties */
+  --brand-primary: oklch(54.6% 0.215 262.9);
+  --brand-secondary: color(srgb 0.063 0.725 0.506);
+  --status-success: #16a34a;
+  --status-danger: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface-canvas: #0b1120;
+    --color-text-primary: #f8fafc;
+    --color-text-secondary: #94a3b8;
+    --color-text-link: #60a5fa;
+    --color-border-default: #334155;
+    --color-accent-primary: #3b82f6;
+  }
+}
+
+[data-theme="dark"], .dark {
+  --color-surface-canvas: #0b1120;
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-link: #60a5fa;
+  --color-border-default: #334155;
+  --color-accent-primary: #3b82f6;
+}
+
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-normal: 0.01ms;
+    --duration-slow: 0.01ms;
+  }
+}
+
+
+/* Preview Component Styles (.ds-*) */
+.ds-button-primary { background: var(--color-accent-primary); color: var(--color-accent-onprimary); border: none; border-radius: var(--radius-md, 8px); padding: 12px 20px; font-size: 14px; font-weight: 600; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-button-primary:hover { background-color: #1d4ed8; transform: translateY(-1px); } .ds-button-primary:active { background-color: #1e40af; transform: scale(0.98); } .ds-button-primary:focus-visible { outline-style: solid; outline-width: 2px; outline-color: #2563eb; outline-offset: 2px; }
+.ds-card { background: #f8fafc; color: var(--color-text-primary); border: 1px solid #e2e8f0; border-radius: var(--radius-lg, 16px); padding: 24px; font-size: 16px; font-weight: 400; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-card:hover { border-color: #94a3b8; transform: translateY(-2px); } .ds-card:focus-visible { outline: 2px solid var(--color-accent-primary, #2563eb); outline-offset: 2px; }
+.ds-input { background: #f1f5f9; color: var(--color-text-primary); border: 1px solid #e2e8f0; border-radius: var(--radius-md, 8px); padding: 10px 14px; font-size: 14px; font-weight: 400; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-input:focus-visible { outline: 2px solid var(--color-accent-primary, #2563eb); outline-offset: 2px; }
+.ds-link { background: transparent; color: var(--color-accent-primary); border: none; border-radius: var(--radius-sm, 4px); padding: 4px 8px; font-size: 14px; font-weight: 500; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-link:hover { color: #1d4ed8; } .ds-link:focus-visible { outline-width: 2px; } .ds-link:hover::after { opacity: 1; }
+.ds-badge { background: #f1f5f9; color: var(--color-accent-secondary); border: 1px solid #e2e8f0; border-radius: var(--radius-full, 9999px); padding: 4px 10px; font-size: 13px; font-weight: 600; font-family: var(--font-sans, sans-serif); transition: all var(--duration-fast, 150ms) var(--ease-default, cubic-bezier(0.2, 0, 0, 1)); } .ds-badge:focus-visible { outline: 2px solid var(--color-accent-primary, #2563eb); outline-offset: 2px; }
+
+/* Preview Specimen Chrome */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-surface-canvas, #ffffff);
+  color: var(--color-text-primary, #0f172a);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  line-height: 1.5;
+}
+.rf-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  background: var(--color-surface-elevated, var(--color-surface-canvas, #ffffff));
+  border-bottom: 1px solid var(--color-border-default, #e2e8f0);
+}
+.rf-title { margin: 0; font-size: 16px; font-weight: 700; }
+.rf-sub { font-size: 12px; color: var(--color-text-secondary, #475569); }
+.rf-toggle {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--color-border-default, #cbd5e1);
+  background: var(--color-surface-subtle, #f1f5f9);
+  color: var(--color-text-primary, #0f172a);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rf-main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; display: grid; gap: 36px; }
+.rf-section h2 { margin: 0 0 14px; font-size: 18px; border-bottom: 1px solid var(--color-border-subtle, #e2e8f0); padding-bottom: 8px; }
+.rf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.rf-swatch { border: 1px solid var(--color-border-default, #e2e8f0); border-radius: var(--radius-md, 8px); overflow: hidden; background: var(--color-surface-elevated, var(--color-surface-canvas, #fff)); }
+.rf-swatch-chip { height: 54px; border-bottom: 1px solid var(--color-border-subtle, #e2e8f0); }
+.rf-swatch-meta { padding: 10px 12px; }
+.rf-swatch-name { font-weight: 600; font-size: 13px; }
+.rf-code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; color: var(--color-text-secondary, #475569); word-break: break-all; }
+.rf-table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+.rf-table th, .rf-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--color-border-subtle, #e2e8f0); }
+.rf-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.rf-pass { background: #dcfce7; color: #166534; }
+.rf-fail { background: #fee2e2; color: #991b1b; }
+.rf-type-row { padding: 12px 0; border-bottom: 1px solid var(--color-border-subtle, #e2e8f0); display: grid; gap: 6px; }
+.rf-type-meta { display: flex; gap: 12px; font-size: 12px; color: var(--color-text-secondary, #475569); }
+.rf-space-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.rf-space-row code { width: 60px; font-size: 12px; }
+.rf-space-bar { height: 14px; background: var(--color-accent-primary, #2563eb); border-radius: 4px; }
+.rf-tile { padding: 14px; border: 1px solid var(--color-border-default, #e2e8f0); border-radius: var(--radius-md, 8px); display: grid; gap: 10px; justify-items: start; background: var(--color-surface-elevated, transparent); }
+.rf-radius-box { width: 56px; height: 56px; border: 2px solid var(--color-accent-primary, #2563eb); background: var(--color-surface-subtle, #f8fafc); }
+.rf-shadow-box { width: 88px; height: 48px; border-radius: var(--radius-sm, 6px); background: var(--color-surface-elevated, #ffffff); }
+.rf-motion-box {
+  padding: 14px 18px;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-border-default, #cbd5e1);
+  background: var(--color-surface-subtle, #f8fafc);
+  transition: transform var(--duration-normal, var(--duration-fast, 200ms)) var(--ease-default, ease), background-color var(--duration-fast, 150ms) var(--ease-default, ease);
+  cursor: pointer;
+}
+.rf-motion-box:hover { transform: translateY(-2px); background: var(--color-accent-primary, #2563eb); color: var(--color-accent-onprimary, #ffffff); }
+.rf-kf-card, .rf-comp-card { border: 1px solid var(--color-border-default, #e2e8f0); border-radius: var(--radius-md, 8px); padding: 14px; display: grid; gap: 10px; background: var(--color-surface-elevated, transparent); }
+.rf-kf-head, .rf-comp-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rf-replay-btn { padding: 4px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--color-border-default, #cbd5e1); background: var(--color-surface-subtle, #f8fafc); color: var(--color-text-primary, #0f172a); cursor: pointer; }
+.rf-kf-stage { padding: 12px; background: var(--color-surface-subtle, #f8fafc); border-radius: 6px; }
+.rf-kf-box { display: inline-block; padding: 6px 12px; border-radius: 6px; background: var(--color-accent-primary, #2563eb); color: var(--color-accent-onprimary, #ffffff); font-size: 12px; font-weight: 600; }
+.rf-comp-stage { padding: 16px; border-radius: 6px; background: var(--color-surface-canvas, #ffffff); border: 1px dashed var(--color-border-subtle, #cbd5e1); }
+.rf-comp-notes { font-size: 12px; color: var(--color-text-secondary, #475569); }
+  </style>
+</head>
+<body>
+  <header class="rf-topbar">
+    <div>
+      <h1 class="rf-title">Refract Styleguide: Minimal SaaS</h1>
+      <div class="rf-sub">https://minimal-saas.example.com · States: desktop-light, desktop-dark, mobile-light · elevated-cards</div>
+    </div>
+    <button id="theme-toggle" class="rf-toggle" type="button" aria-pressed="false">Toggle Light / Dark</button>
+  </header>
+
+  <main class="rf-main">
+    <section class="rf-section">
+      <h2>1. Colors &amp; WCAG 2.1 Contrast</h2>
+      <div class="rf-grid">
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-surface-canvas, #ffffff);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">surface.canvas</div>
+            <code class="rf-code">--color-surface-canvas · #ffffff</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-text-primary, #0f172a);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">text.primary</div>
+            <code class="rf-code">--color-text-primary · #0f172a</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-text-secondary, #475569);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">text.secondary</div>
+            <code class="rf-code">--color-text-secondary · #475569</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-text-inverse, #f8fafc);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">text.inverse</div>
+            <code class="rf-code">--color-text-inverse · #f8fafc</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-text-link, #2563eb);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">text.link</div>
+            <code class="rf-code">--color-text-link · #2563eb</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-border-default, #e2e8f0);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">border.default</div>
+            <code class="rf-code">--color-border-default · #e2e8f0</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-accent-primary, #2563eb);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">accent.primary</div>
+            <code class="rf-code">--color-accent-primary · #2563eb</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-accent-onprimary, #ffffff);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">accent.onPrimary</div>
+            <code class="rf-code">--color-accent-onprimary · #ffffff</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-accent-secondary, #10b981);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">accent.secondary</div>
+            <code class="rf-code">--color-accent-secondary · #10b981</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-status-success, #16a34a);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">status.success</div>
+            <code class="rf-code">--color-status-success · #16a34a</code>
+          </div>
+        </div>
+        <div class="rf-swatch">
+          <div class="rf-swatch-chip" style="background: var(--color-status-danger, #dc2626);"></div>
+          <div class="rf-swatch-meta">
+            <div class="rf-swatch-name">status.danger</div>
+            <code class="rf-code">--color-status-danger · #dc2626</code>
+          </div>
+        </div></div>
+      <table class="rf-table"><thead><tr><th>Pair</th><th>Values</th><th>Ratio</th><th>WCAG</th></tr></thead><tbody><tr>
+      <td>text.primary on surface.canvas</td>
+      <td><code>#0f172a</code> on <code>#ffffff</code></td>
+      <td>17.85:1</td>
+      <td><span class="rf-badge rf-pass">PASS AA</span></td>
+    </tr><tr>
+      <td>text.secondary on surface.canvas</td>
+      <td><code>#475569</code> on <code>#ffffff</code></td>
+      <td>7.58:1</td>
+      <td><span class="rf-badge rf-pass">PASS AA</span></td>
+    </tr><tr>
+      <td>accent.onPrimary on accent.primary</td>
+      <td><code>#ffffff</code> on <code>#2563eb</code></td>
+      <td>5.17:1</td>
+      <td><span class="rf-badge rf-pass">PASS AA</span></td>
+    </tr></tbody></table>
+    </section>
+
+    <section class="rf-section">
+      <h2>2. Typography Scale</h2>
+      <div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>display</strong>
+        <span>48px / 700 · lh 1.13</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: Inter, -apple-system, sans-serif; font-size: 48px; font-weight: 700; line-height: 54px; letter-spacing: -0.025em;">Ship UI grounded in evidence</div>
+    </div><div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>h2</strong>
+        <span>28px / 600 · lh 1.29</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: Inter, -apple-system, sans-serif; font-size: 28px; font-weight: 600; line-height: 36px; letter-spacing: -0.015em;">Core Capabilities</div>
+    </div><div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>h3</strong>
+        <span>18px / 600 · lh 1.44</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: Inter, -apple-system, sans-serif; font-size: 18px; font-weight: 600; line-height: 26px; letter-spacing: normal;">Token Extraction</div>
+    </div><div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>body</strong>
+        <span>16px / 400 · lh 1.5</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: Inter, -apple-system, sans-serif; font-size: 16px; font-weight: 400; line-height: 24px; letter-spacing: normal;">Measure your live design system before writing U</div>
+    </div><div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>label</strong>
+        <span>14px / 600 · lh 1.43</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: Inter, -apple-system, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: normal;">Get Started</div>
+    </div><div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>bodySm</strong>
+        <span>13px / 400 · lh 1.38</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: Inter, -apple-system, sans-serif; font-size: 13px; font-weight: 400; line-height: 18px; letter-spacing: normal;">Zero external dependencies</div>
+    </div><div class="rf-type-row">
+      <div class="rf-type-meta">
+        <strong>code</strong>
+        <span>13px / 500 · lh 1.54</span>
+      </div>
+      <div class="rf-type-sample" style="font-family: JetBrains Mono, monospace; font-size: 13px; font-weight: 500; line-height: 20px; letter-spacing: normal;">npx refract capture</div>
+    </div>
+    </section>
+
+    <section class="rf-section">
+      <h2>3. Spacing (4px base), Radii &amp; Elevation</h2>
+      <div><div class="rf-space-row"><code>8px</code><div class="rf-space-bar" style="width: 8px;"></div></div><div class="rf-space-row"><code>12px</code><div class="rf-space-bar" style="width: 12px;"></div></div><div class="rf-space-row"><code>16px</code><div class="rf-space-bar" style="width: 16px;"></div></div><div class="rf-space-row"><code>24px</code><div class="rf-space-bar" style="width: 24px;"></div></div><div class="rf-space-row"><code>32px</code><div class="rf-space-bar" style="width: 32px;"></div></div><div class="rf-space-row"><code>48px</code><div class="rf-space-bar" style="width: 48px;"></div></div></div>
+      <div class="rf-grid" style="margin-top: 16px;"><div class="rf-tile"><div class="rf-radius-box" style="border-radius: 0px;"></div><code>none (0px)</code></div><div class="rf-tile"><div class="rf-radius-box" style="border-radius: 4px;"></div><code>sm (4px)</code></div><div class="rf-tile"><div class="rf-radius-box" style="border-radius: 8px;"></div><code>md (8px)</code></div><div class="rf-tile"><div class="rf-radius-box" style="border-radius: 16px;"></div><code>lg (16px)</code></div><div class="rf-tile"><div class="rf-radius-box" style="border-radius: 9999px;"></div><code>full (9999px)</code></div><div class="rf-tile"><div class="rf-shadow-box" style="box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);"></div><code>sm</code></div><div class="rf-tile"><div class="rf-shadow-box" style="box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);"></div><code>md</code></div></div>
+    </section>
+
+    <section class="rf-section">
+      <h2>4. Motion &amp; Keyframes</h2>
+      <div class="rf-motion-box">Hover or focus to preview measured transition (150ms, 240ms, 320ms · cubic-bezier(0.2, 0, 0, 1), ease-out)</div>
+      <div class="rf-grid" style="margin-top: 14px;"><div class="rf-kf-card">
+      <div class="rf-kf-head">
+        <strong>@keyframes fadeInUp</strong>
+        <button type="button" class="rf-replay-btn" data-kf="fadeInUp" data-dur="240ms" data-target="kf-box-0">Replay</button>
+      </div>
+      <div class="rf-kf-stage"><div id="kf-box-0" class="rf-kf-box" style="animation: fadeInUp 240ms ease both;">Animated</div></div>
+      <code class="rf-code">0% { opacity: 0; transform: translateY(6px); } | 100% { opacity: 1; transform: translateY(0); }</code>
+    </div></div>
+    </section>
+
+    <section class="rf-section">
+      <h2>5. Interactive Component Sandbox</h2>
+      <div class="rf-grid"><div class="rf-comp-card">
+      <div class="rf-comp-head">
+        <strong>Button (4x)</strong>
+        <code>.ds-button-primary</code>
+      </div>
+      <div class="rf-comp-stage"><button class="ds-button-primary" type="button">Primary Action</button></div>
+      <div class="rf-comp-notes">:hover -&gt; backgroundColor, transform · :active -&gt; backgroundColor, transform · :focus-visible -&gt; outlineStyle, outlineWidth, outlineColor, outlineOffset</div>
+    </div><div class="rf-comp-card">
+      <div class="rf-comp-head">
+        <strong>Card (3x)</strong>
+        <code>.ds-card</code>
+      </div>
+      <div class="rf-comp-stage"><div class="ds-card"><h3>Card Title</h3><p>Measured card container from Minimal SaaS.</p></div></div>
+      <div class="rf-comp-notes">:hover -&gt; borderColor, transform</div>
+    </div><div class="rf-comp-card">
+      <div class="rf-comp-head">
+        <strong>Input (2x)</strong>
+        <code>.ds-input</code>
+      </div>
+      <div class="rf-comp-stage"><input class="ds-input" type="text" placeholder="Enter value..." aria-label="Sample input" /></div>
+      <div class="rf-comp-notes">Interact to test hover / active / focus-visible</div>
+    </div><div class="rf-comp-card">
+      <div class="rf-comp-head">
+        <strong>Link (8x)</strong>
+        <code>.ds-link</code>
+      </div>
+      <div class="rf-comp-stage"><a class="ds-link" href="#referent">Referent Link</a></div>
+      <div class="rf-comp-notes">:hover -&gt; color · :focus-visible -&gt; outlineWidth · pseudo -&gt; ::after</div>
+    </div><div class="rf-comp-card">
+      <div class="rf-comp-head">
+        <strong>Badge (2x)</strong>
+        <code>.ds-badge</code>
+      </div>
+      <div class="rf-comp-stage"><span class="ds-badge">Measured Badge</span></div>
+      <div class="rf-comp-notes">Interact to test hover / active / focus-visible</div>
+    </div></div>
+    </section>
+
+    <section class="rf-section">
+      <h2>6. Regions &amp; Structural Invariants</h2>
+      <p class="rf-sub">
+        Heading hierarchy: <strong>VALID</strong> ·
+        Mobile touch targets &lt;44px: <strong>0/14</strong> ·
+        Focus probes visible: <strong>2/3</strong>
+      </p>
+      <table class="rf-table"><thead><tr><th>Region</th><th>Position</th><th>Desktop</th><th>Mobile</th><th>Responsive</th></tr></thead><tbody><tr>
+      <td><code>&lt;header&gt;</code> (banner)</td>
+      <td>sticky</td>
+      <td>1440×64px</td>
+      <td>390×56px</td>
+      <td>persists</td>
+    </tr><tr>
+      <td><code>&lt;nav&gt;</code> (navigation)</td>
+      <td>static</td>
+      <td>480×32px</td>
+      <td>—</td>
+      <td>hidden-or-collapsed-on-mobile</td>
+    </tr><tr>
+      <td><code>&lt;main&gt;</code> (main)</td>
+      <td>static</td>
+      <td>1120×1320px</td>
+      <td>358×2080px</td>
+      <td>stacks-vertically-on-mobile</td>
+    </tr><tr>
+      <td><code>&lt;footer&gt;</code> (contentinfo)</td>
+      <td>static</td>
+      <td>1440×216px</td>
+      <td>390×264px</td>
+      <td>persists</td>
+    </tr></tbody></table>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) {
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          if (isDark) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          } else {
+            document.documentElement.removeAttribute('data-theme');
+          }
+          btn.setAttribute('aria-pressed', String(isDark));
+        });
+      }
+      document.querySelectorAll('.rf-replay-btn').forEach(function (rb) {
+        rb.addEventListener('click', function () {
+          var el = document.getElementById(rb.getAttribute('data-target'));
+          if (!el) return;
+          var kf = rb.getAttribute('data-kf');
+          var dur = rb.getAttribute('data-dur') || '400ms';
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = kf + ' ' + dur + ' ease both';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
