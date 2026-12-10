@@ -79,6 +79,21 @@
     --duration-fast: 0.01ms;
     --duration-normal: 0.01ms;
     --duration-slow: 0.01ms;
+    --duration-fade: 120ms; /* HIG: prefer subtle opacity cross-fade over spatial motion */
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --blur-sm: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border-default: var(--color-text-primary);
+    --color-text-secondary: var(--color-text-primary);
+    --blur-sm: none;
   }
 }
 
@@ -174,7 +189,7 @@ body {
 
   <main class="rf-main">
     <section class="rf-section">
-      <h2>1. Colors &amp; WCAG 2.1 Contrast</h2>
+      <h2>1. Colors &amp; WCAG 2.1 / APCA Contrast</h2>
       <div class="rf-grid">
         <div class="rf-swatch">
           <div class="rf-swatch-chip" style="background: var(--color-surface-canvas, #ffffff);"></div>
@@ -253,20 +268,29 @@ body {
             <code class="rf-code">--color-status-danger · #dc2626</code>
           </div>
         </div></div>
-      <table class="rf-table"><thead><tr><th>Pair</th><th>Values</th><th>Ratio</th><th>WCAG</th></tr></thead><tbody><tr>
+      <table class="rf-table"><thead><tr><th>Pair</th><th>Values</th><th>WCAG</th><th>APCA</th><th>Status</th></tr></thead><tbody><tr>
       <td>text.primary on surface.canvas</td>
       <td><code>#0f172a</code> on <code>#ffffff</code></td>
       <td>17.85:1</td>
+      <td>Lc 104.6</td>
       <td><span class="rf-badge rf-pass">PASS AA</span></td>
     </tr><tr>
       <td>text.secondary on surface.canvas</td>
       <td><code>#475569</code> on <code>#ffffff</code></td>
       <td>7.58:1</td>
+      <td>Lc 86.3</td>
       <td><span class="rf-badge rf-pass">PASS AA</span></td>
     </tr><tr>
       <td>accent.onPrimary on accent.primary</td>
       <td><code>#ffffff</code> on <code>#2563eb</code></td>
       <td>5.17:1</td>
+      <td>Lc -80.2</td>
+      <td><span class="rf-badge rf-pass">PASS AA</span></td>
+    </tr><tr>
+      <td>dark: text.primary on surface.canvas</td>
+      <td><code>#f8fafc</code> on <code>#0b1120</code></td>
+      <td>18:1</td>
+      <td>Lc -103.8</td>
       <td><span class="rf-badge rf-pass">PASS AA</span></td>
     </tr></tbody></table>
     </section>
@@ -383,6 +407,12 @@ body {
         Heading hierarchy: <strong>VALID</strong> ·
         Mobile touch targets &lt;44px: <strong>0/14</strong> ·
         Focus probes visible: <strong>2/3</strong>
+      </p>
+      <p class="rf-sub">
+        Dark-mode elevation: <strong>N/A</strong> ·
+        Color-only body links: <strong>0/3</strong> ·
+        Scalable type units: <strong>87%</strong> ·
+        CSS fallbacks: <strong>prefers-reduced-motion, prefers-reduced-transparency, prefers-contrast</strong>
       </p>
       <table class="rf-table"><thead><tr><th>Region</th><th>Position</th><th>Desktop</th><th>Mobile</th><th>Responsive</th></tr></thead><tbody><tr>
       <td><code>&lt;header&gt;</code> (banner)</td>

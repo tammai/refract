@@ -113,15 +113,46 @@ The validator checks:
 
 ---
 
+## Example Prompts
+
+Copy-pasteable starter prompts across Claude Code (`/refract:*`), Antigravity/Cursor (`/*`), and Codex (`$*`):
+
+1. **Full Extraction + Styleguide Preview**:
+   ```text
+   Extract W3C design tokens, motion/state deltas, UI ontology, and interactive preview.html from https://example.com into ./design-referent, then validate with validate-artifacts.mjs.
+   ```
+2. **Pinned Impeccable + SDLC Export**:
+   ```text
+   Capture desktop, mobile, light, and dark themes from https://example.com into ./design-referent with --emit-impeccable --pinned --emit-sdlc --emit-preview and validate the output bundle.
+   ```
+3. **HIG + WCAG + APCA Accessibility Audit**:
+   ```text
+   Audit ./design-referent for WCAG 2.1 + APCA Lc contrast, dark-mode surface stepping, Differentiate Without Color, Dynamic Type scalability, mobile 44×44px touch targets, and prefers-reduced-motion / prefers-reduced-transparency / prefers-contrast fallbacks.
+   ```
+4. **Compare Two Referents (Diff Mode)**:
+   ```text
+   Compare ./referent-a and ./referent-b across semantic tokens, designGrammar, component state deltas, and invariant results.
+   ```
+5. **Implement UI From Extracted Spec**:
+   ```text
+   Implement this feature strictly using ./design-referent/DESIGN.md, ./design-referent/tokens.css, and ./design-referent/ui-ontology.yaml without hardcoding hex colors or unmeasured shadows.
+   ```
+
+---
+
 ## Auditing & Comparing Referents (`audit-ui-ontology`)
 
 Use the `audit-ui-ontology` skill on existing captures:
 
 - **Audit Mode**: Cross-check `ui-ontology.*`, `tokens.dtcg.json`, `raw/*.png`, `raw/*.snapshot.yaml`, and `DESIGN.md` for:
-  - WCAG 2.1 contrast (`>= 4.5:1` normal text, `>= 3.0:1` large text `>= 24px` or `>= 18.67px` bold)
+  - WCAG 2.1 (`>= 4.5:1` normal, `>= 3.0:1` large) and APCA perceptual `apcaLc` (`|Lc| >= 60` body, `|Lc| >= 45` large) across light and dark modes
+  - Dark-mode elevated surface stepping (OKLCH lightness of `surface.elevated` > `surface.canvas`)
+  - *Differentiate Without Color* (inline body links and hover transitions without color-only ambiguity)
+  - Dynamic Type scalability (`rem`/`em`/`clamp()` vs `px`) & optical typography (`line-height` and `letter-spacing` vs size)
+  - Accessibility media fallbacks (`prefers-reduced-motion` with `--duration-fade`, `prefers-reduced-transparency`, `prefers-contrast: more`)
   - Heading hierarchy order (`h1`–`h6` without skipped levels)
-  - Measurable `:hover` and `:focus-visible` transitions/outlines
-  - Mobile touch targets `< 44×44px`
+  - Measurable `:hover`, `:active`, and `:focus-visible` transitions/outlines
+  - Mobile touch targets `< 44×44px` (with padding / `::after` hit-region expansion guidance)
   - Desktop vs. mobile responsive parity
 - **Diff Mode (`<dir-a> <dir-b>`)**: Compare semantic tokens (`surface.canvas`, `text.primary`, `accent.primary`, type scale, spacing unit, radii, shadow weight), `designGrammar`, component slot complexity, and invariant pass rates side by side.
 - **Agent Rule Generation**: Distill a capture into `DESIGN.md`, `AGENTS.md`, `.agents/rules/design-system.md`, or `.cursor/rules/design-system.mdc`.

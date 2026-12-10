@@ -28,11 +28,11 @@ Asking an AI agent to "copy this website's style" from a single screenshot hallu
 
 | Capability | Screenshot-Only Prompting | **Refract** |
 | --- | --- | --- |
-| **Color & Contrast** | Approximated hex values | Exact CSS variables + computed colors + WCAG 2.1 contrast pairing |
+| **Color & Contrast** | Approximated hex values | Exact CSS variables + computed colors + WCAG 2.1 & APCA contrast pairing |
 | **Themes & Viewports** | Single static frame | Multi-state matrix (`desktop-light`, `desktop-dark`, `mobile-light`) |
-| **Interactive States** | Ignored or invented | Live Playwright `:hover` & `:focus-visible` style delta probing |
+| **Interactive States** | Ignored or invented | Live Playwright `:hover`, `:active`, `:focus-visible` & pseudo-element probing + `@keyframes` |
 | **UI Ontology** | Unstructured prose | Formal YAML/JSON regions, component slots, composition & invariants |
-| **Output Portability** | One-off CSS | W3C DTCG JSON, CSS vars, Tailwind v4 `@theme`, Tailwind v3 config, `DESIGN.md` |
+| **Output Portability** | One-off CSS | W3C DTCG JSON, CSS vars (with a11y fallbacks), Tailwind v4/v3, `DESIGN.md`, `preview.html` |
 
 ## How It Works
 
@@ -129,6 +129,37 @@ node skills/extract-referent/scripts/capture-referent.mjs https://example.com \
 
 ---
 
+## Example Prompts
+
+Copy and adapt these prompts in Claude Code (`/refract:extract-referent`, `/refract:audit-ui-ontology`), Antigravity/Cursor (`/extract-referent`, `/audit-ui-ontology`), or Codex (`$extract-referent`, `$audit-ui-ontology`):
+
+1. **Full Extraction + Interactive Styleguide (`preview.html`)**
+   ```text
+   Extract W3C design tokens, motion/state deltas (:hover, :active, :focus-visible, @keyframes), UI ontology, and interactive preview.html from https://example.com into ./design-referent, then verify all artifacts with validate-artifacts.mjs.
+   ```
+
+2. **Pinned Spec for Impeccable / SDLC**
+   ```text
+   Capture desktop, mobile, light, and dark themes from https://example.com into ./design-referent with --emit-impeccable --pinned --emit-sdlc --emit-preview, refine the semantic narrative without changing measured values, and validate the bundle.
+   ```
+
+3. **HIG, WCAG & APCA Accessibility Audit**
+   ```text
+   Audit ./design-referent with audit-ui-ontology: check WCAG 2.1 + APCA Lc contrast, dark-mode elevated surface stepping, Differentiate Without Color, Dynamic Type scalability & optical typography, mobile 44×44px hit targets, and prefers-reduced-motion / prefers-reduced-transparency / prefers-contrast CSS fallbacks.
+   ```
+
+4. **Compare Two Referents (Diff Mode)**
+   ```text
+   Compare ./referent-a and ./referent-b side by side: diff semantic palettes, type ramps, spacing grid cadence, surface layering models, component state deltas, and accessibility/structural invariants.
+   ```
+
+5. **Build New UI Strictly From Extracted Spec**
+   ```text
+   Implement a responsive feature page strictly following ./design-referent/DESIGN.md, ./design-referent/tokens.css, and ./design-referent/ui-ontology.yaml — do not invent unmeasured hex codes, shadows, or corner radii, and preserve all light/dark and accessibility fallbacks.
+   ```
+
+---
+
 ## Output Artifacts
 
 Every run produces raw multi-state captures in `raw/` plus **7 validated artifacts** (see [Output Formats](docs/output-formats.md) for full schemas):
@@ -189,7 +220,7 @@ By default, Refract captures `desktop-light` (`1440×900`, `light`), `desktop-da
 <details>
 <summary><strong>Does Refract check WCAG contrast and accessibility?</strong></summary>
 
-Yes. Refract alpha-composites the effective opaque background behind sampled text elements to compute WCAG 2.1 contrast ratios, audits heading level order (`h1`&ndash;`h6`), probes `:focus-visible` outlines, and counts mobile interactive touch targets under `44×44px`.
+Yes. Refract alpha-composites the effective opaque background behind sampled text elements to compute both **WCAG 2.1** ratios and **APCA `Lc`** perceptual scores across light and dark modes, audits heading level order (`h1`&ndash;`h6`), probes `:focus-visible` outlines, counts mobile touch targets under `44×44px`, and runs advisory Apple HIG checks (dark-mode elevated surface stepping, *Differentiate Without Color* link/hover audits, Dynamic Type `rem`/`em`/`clamp()` unit & optical typography checks, plus automatic `prefers-reduced-motion` cross-fade, `prefers-reduced-transparency`, and `prefers-contrast: more` fallbacks in `tokens.css`).
 
 </details>
 

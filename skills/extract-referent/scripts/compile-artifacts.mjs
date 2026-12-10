@@ -272,6 +272,27 @@ function contrastRatio(hexA, hexB) {
   return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
 }
 
+function apcaContrast(fgHex, bgHex) {
+  const fg = parseColor(fgHex);
+  const bg = parseColor(bgHex);
+  if (!fg || !bg) return null;
+  const toY = (c) =>
+    0.2126729 * Math.pow(c.r / 255, 2.4) +
+    0.7151522 * Math.pow(c.g / 255, 2.4) +
+    0.072175 * Math.pow(c.b / 255, 2.4);
+  let Ytxt = toY(fg);
+  let Ybg = toY(bg);
+  if (Ytxt < 0.022) Ytxt += Math.pow(0.022 - Ytxt, 1.414);
+  if (Ybg < 0.022) Ybg += Math.pow(0.022 - Ybg, 1.414);
+  if (Math.abs(Ybg - Ytxt) < 0.0005) return 0;
+  if (Ybg > Ytxt) {
+    const sapc = (Math.pow(Ybg, 0.56) - Math.pow(Ytxt, 0.57)) * 1.14;
+    return sapc < 0.1 ? 0 : Math.round((sapc - 0.027) * 1000) / 10;
+  }
+  const sapc = (Math.pow(Ybg, 0.65) - Math.pow(Ytxt, 0.62)) * 1.14;
+  return sapc > -0.1 ? 0 : Math.round((sapc + 0.027) * 1000) / 10;
+}
+
 function colorDistance(hexA, hexB) {
   const a = parseColor(hexA);
   const b = parseColor(hexB);
@@ -1196,8 +1217,11 @@ function buildTokensCss(dtcg, capture, lightStateName, compiled) {
   }
   // Backdrop blur
   const blurEntries = Object.keys(compiled?.backdropFilters || {}).slice(0, 3);
+  const blurVarNames = [];
   blurEntries.forEach((bf, i) => {
-    lines.push(`  --blur-${i === 0 ? 'sm' : i === 1 ? 'md' : 'lg'}: ${bf};`);
+    const blurVar = `--blur-${i === 0 ? 'sm' : i === 1 ? 'md' : 'lg'}`;
+    blurVarNames.push(blurVar);
+    lines.push(`  ${blurVar}: ${bf};`);
   });
   // Z-index layers
   const zVals = [...new Set((compiled?.zIndices || []).map((z) => z.zIndex).filter((n) => n > 0))].sort((a, b) => a - b).slice(0, 6);
@@ -1263,17 +1287,71 @@ function buildTokensCss(dtcg, capture, lightStateName, compiled) {
     lines.push('}');
   }
 
+  const a11yEmittedFallbacks = [];
   if (durationVarNames.length > 0 || keyframeRules.length > 0) {
+    a11yEmittedFallbacks.push('prefers-reduced-motion');
     lines.push('');
     lines.push('@media (prefers-reduced-motion: reduce) {');
-    if (durationVarNames.length > 0) {
-      lines.push('  :root {');
-      for (const dv of durationVarNames) {
-        lines.push(`    ${dv}: 0.01ms;`);
-      }
-      lines.push('  }');
+    lines.push('  :root {');
+    for (const dv of durationVarNames) {
+      lines.push(`    ${dv}: 0.01ms;`);
     }
+    lines.push('    --duration-fade: 120ms; /* HIG: prefer subtle opacity cross-fade over spatial motion */');
+    lines.push('  }');
     lines.push('}');
+  }
+
+  // HIG Reduced Transparency fallback when glass/translucent materials or alpha surfaces exist
+  const alphaSurfaceDecls = [];
+  for (const key of ['canvas', 'elevated', 'subtle', 'inverse']) {
+    const tok = dtcg.semantic.color?.surface?.[key];
+    if (!tok) continue;
+    const resolved = resolveDtcgValue(dtcg, tok.$value);
+    if (typeof resolved === 'string' && /^#[0-9a-f]{8}$/i.test(resolved)) {
+      alphaSurfaceDecls.push(`    --color-surface-${slugify(key)}: ${resolved.slice(0, 7)};`);
+    }
+  }
+  if (blurVarNames.length > 0 || alphaSurfaceDecls.length > 0) {
+    a11yEmittedFallbacks.push('prefers-reduced-transparency');
+    lines.push('');
+    lines.push('@media (prefers-reduced-transparency: reduce) {');
+    lines.push('  :root {');
+    for (const bv of blurVarNames) {
+      lines.push(`    ${bv}: none;`);
+    }
+    lines.push(...alphaSurfaceDecls);
+    lines.push('  }');
+    lines.push('}');
+  }
+
+  // HIG Increased Contrast fallback anchored strictly to measured semantic CSS variable aliases
+  const highContrastDecls = [];
+  if (dtcg.semantic.color?.text?.primary) {
+    if (dtcg.semantic.color?.border?.default) {
+      highContrastDecls.push('    --color-border-default: var(--color-text-primary);');
+    }
+    if (dtcg.semantic.color?.border?.subtle) {
+      highContrastDecls.push('    --color-border-subtle: var(--color-text-primary);');
+    }
+    if (dtcg.semantic.color?.text?.secondary) {
+      highContrastDecls.push('    --color-text-secondary: var(--color-text-primary);');
+    }
+  }
+  for (const bv of blurVarNames) {
+    highContrastDecls.push(`    ${bv}: none;`);
+  }
+  if (highContrastDecls.length > 0) {
+    a11yEmittedFallbacks.push('prefers-contrast');
+    lines.push('');
+    lines.push('@media (prefers-contrast: more) {');
+    lines.push('  :root {');
+    lines.push(...highContrastDecls);
+    lines.push('  }');
+    lines.push('}');
+  }
+
+  if (compiled) {
+    compiled.emittedA11yFallbacks = a11yEmittedFallbacks;
   }
 
   lines.push('');
@@ -1526,28 +1604,169 @@ function buildOntology(capture, lightStateName, darkStateName, mobileStateName, 
     });
   }
 
-  // Invariants
+  // Invariants (WCAG 2.1 + APCA + HIG advisory checks)
   const contrastChecks = [];
   const cPairs = [
-    ['text.primary on surface.canvas', compiled.lightSem.text.primary, compiled.lightSem.surface.canvas],
-    ['text.secondary on surface.canvas', compiled.lightSem.text.secondary, compiled.lightSem.surface.canvas],
-    ['text.primary on surface.elevated', compiled.lightSem.text.primary, compiled.lightSem.surface.elevated],
-    ['accent.onPrimary on accent.primary', compiled.lightSem.accent.onPrimary, compiled.lightSem.accent.primary],
+    ['text.primary on surface.canvas', compiled.lightSem.text.primary, compiled.lightSem.surface.canvas, 'light'],
+    ['text.secondary on surface.canvas', compiled.lightSem.text.secondary, compiled.lightSem.surface.canvas, 'light'],
+    ['text.primary on surface.elevated', compiled.lightSem.text.primary, compiled.lightSem.surface.elevated, 'light'],
+    ['accent.onPrimary on accent.primary', compiled.lightSem.accent.onPrimary, compiled.lightSem.accent.primary, 'light'],
+    ...(compiled.darkSem
+      ? [
+          ['dark: text.primary on surface.canvas', compiled.darkSem.text.primary, compiled.darkSem.surface.canvas, 'dark'],
+          ['dark: text.primary on surface.elevated', compiled.darkSem.text.primary, compiled.darkSem.surface.elevated, 'dark'],
+        ]
+      : []),
   ];
-  for (const [label, fg, bg] of cPairs) {
+  for (const [label, fg, bg, mode] of cPairs) {
     if (!fg || !bg) continue;
     const ratio = contrastRatio(fg, bg);
+    const apcaLc = apcaContrast(fg, bg);
     if (ratio !== null) {
       contrastChecks.push({
         pair: label,
+        mode,
         foreground: fg,
         background: bg,
         ratio,
         aaNormal: ratio >= 4.5,
         aaLarge: ratio >= 3.0,
+        apcaLc,
+        apcaBodyPass: apcaLc !== null ? Math.abs(apcaLc) >= 60 : null,
+        apcaLargePass: apcaLc !== null ? Math.abs(apcaLc) >= 45 : null,
       });
     }
   }
+
+  // Dark mode elevated surface stepping (HIG: elevated surfaces step lighter in dark mode)
+  let darkModeElevation = { evaluated: false, advisory: null };
+  if (compiled.darkSem?.surface?.canvas && compiled.darkSem?.surface?.elevated) {
+    const canvasLightness = hexToOklchParts(compiled.darkSem.surface.canvas).l;
+    const elevatedLightness = hexToOklchParts(compiled.darkSem.surface.elevated).l;
+    const deltaLightness = Math.round((elevatedLightness - canvasLightness) * 10) / 10;
+    const stepsLighter = elevatedLightness > canvasLightness;
+    darkModeElevation = {
+      evaluated: true,
+      canvasBg: compiled.darkSem.surface.canvas,
+      elevatedBg: compiled.darkSem.surface.elevated,
+      canvasLightness,
+      elevatedLightness,
+      deltaLightness,
+      stepsLighter,
+      advisory: stepsLighter
+        ? null
+        : 'Dark mode surface.elevated is not lighter than surface.canvas; Apple HIG recommends lighter elevated surfaces in dark mode rather than shadow-only separation.',
+    };
+  }
+
+  // Differentiate Without Color (HIG: body links & hover transitions)
+  const rawLinks = light?.ontologyRaw?.colorOnlyLinks || {
+    totalChecked: 0,
+    colorOnlyCount: 0,
+    samples: [],
+  };
+  const hoverProbes = probes.filter((p) => Object.keys(p.hoverDelta || {}).length > 0);
+  const colorOnlyHoverProbes = hoverProbes.filter((p) => {
+    const keys = Object.keys(p.hoverDelta || {});
+    return keys.length > 0 && keys.every((k) => k === 'color' || k === 'backgroundColor');
+  }).length;
+  const dwcAdvisories = [];
+  if (rawLinks.colorOnlyCount > 0) {
+    dwcAdvisories.push(
+      `${rawLinks.colorOnlyCount}/${rawLinks.totalChecked} inline body links rely solely on color (no underline, border, weight jump, or icon).`
+    );
+  }
+  if (hoverProbes.length > 0 && colorOnlyHoverProbes === hoverProbes.length) {
+    dwcAdvisories.push(
+      'All measured :hover transitions alter color/backgroundColor only; pair with underline, outline, border, or subtle elevation shift for accessibility.'
+    );
+  }
+  const differentiateWithoutColor = {
+    bodyLinksChecked: rawLinks.totalChecked,
+    colorOnlyBodyLinks: rawLinks.colorOnlyCount,
+    samples: rawLinks.samples || [],
+    colorOnlyHoverProbes,
+    totalHoverProbes: hoverProbes.length,
+    advisory: dwcAdvisories.length > 0 ? dwcAdvisories.join(' ') : null,
+  };
+
+  // Dynamic Type / Text Scalability & Optical Typography (HIG)
+  const fsUnits = light?.stylesheets?.fontSizeUnits || {
+    px: 0,
+    rem: 0,
+    em: 0,
+    clamp: 0,
+    percent: 0,
+    var: 0,
+    other: 0,
+  };
+  const scalableCount = (fsUnits.rem || 0) + (fsUnits.em || 0) + (fsUnits.clamp || 0) + (fsUnits.percent || 0);
+  const fixedPxCount = fsUnits.px || 0;
+  const totalUnitRules = scalableCount + fixedPxCount;
+  const scalableUnitRatio = totalUnitRules > 0 ? Math.round((scalableCount / totalUnitRules) * 100) / 100 : null;
+  const usesScalableUnits = totalUnitRules > 0 ? scalableUnitRatio >= 0.5 : null;
+
+  const opticalChecks = [];
+  const typoAdvisories = [];
+  if (usesScalableUnits === false) {
+    typoAdvisories.push(
+      `Stylesheets declare mostly fixed px font sizes (${fixedPxCount} px vs ${scalableCount} rem/em/clamp rules); use relative units for Dynamic Type / 200% zoom scaling.`
+    );
+  }
+  for (const [role, entry] of Object.entries(compiled.typo.scale || {})) {
+    const sizePx = parseFloat(entry.fontSize) || 16;
+    const lhRatio = formatLineHeightRatio(entry.lineHeight, entry.fontSize || '16px');
+    let letterSpacingEm = 0;
+    const rawLs = String(entry.letterSpacing || '').trim().toLowerCase();
+    if (rawLs && rawLs !== 'normal') {
+      if (rawLs.endsWith('em')) letterSpacingEm = parseFloat(rawLs) || 0;
+      else if (rawLs.endsWith('px') && sizePx > 0) letterSpacingEm = (parseFloat(rawLs) || 0) / sizePx;
+    }
+    const notes = [];
+    if (sizePx >= 24 && lhRatio > 1.4) {
+      notes.push(`loose display line-height (${lhRatio} > 1.4; HIG targets ~1.1-1.25)`);
+    }
+    if (sizePx >= 24 && letterSpacingEm > 0.04) {
+      notes.push(`wide positive tracking on large display type (${rawLs})`);
+    }
+    if (sizePx <= 16 && lhRatio < 1.2) {
+      notes.push(`cramped small/body line-height (${lhRatio} < 1.2)`);
+    }
+    if (sizePx <= 16 && letterSpacingEm < -0.03) {
+      notes.push(`negative tracking (${rawLs}) hurts small-text legibility`);
+    }
+    if (sizePx < 12) {
+      notes.push(`fontSize ${entry.fontSize} below 12px legibility floor`);
+    }
+    if (notes.length > 0) {
+      typoAdvisories.push(`${role} (${entry.fontSize}): ${notes.join('; ')}.`);
+    }
+    opticalChecks.push({
+      role,
+      fontSizePx: sizePx,
+      lineHeightRatio: lhRatio,
+      letterSpacing: entry.letterSpacing || 'normal',
+      status: notes.length === 0 ? 'ok' : 'advisory',
+      notes,
+    });
+  }
+  const typographyAudit = {
+    fontSizeUnits: fsUnits,
+    scalableUnitRatio,
+    usesScalableUnits,
+    opticalChecks,
+    advisories: typoAdvisories,
+  };
+
+  const rawA11yMq = light?.stylesheets?.a11yMediaQueries || {};
+  const a11yMediaSupport = {
+    prefersReducedMotion: Boolean(rawA11yMq.prefersReducedMotion),
+    prefersReducedTransparency: Boolean(rawA11yMq.prefersReducedTransparency),
+    prefersContrastMore: Boolean(rawA11yMq.prefersContrastMore),
+    forcedColors: Boolean(rawA11yMq.forcedColors),
+    usesTranslucentMaterials: Object.keys(compiled.backdropFilters || {}).length > 0,
+    emittedFallbacks: compiled.emittedA11yFallbacks || [],
+  };
 
   const headings = light?.ontologyRaw?.headings || [];
   const hIssues = [];
@@ -1644,6 +1863,10 @@ function buildOntology(capture, lightStateName, darkStateName, mobileStateName, 
         probedCount: probes.length,
         visibleFocusCount: focusVisibleCount,
       },
+      darkModeElevation,
+      differentiateWithoutColor,
+      typographyAudit,
+      a11yMediaSupport,
     },
   };
 }
@@ -1664,7 +1887,8 @@ function buildDesignMd(capture, dtcg, ontology, compiled) {
   ];
 
   const contrastRows = (ontology.invariants.contrastChecks || []).map(
-    (c) => `| ${c.pair} | \`${c.foreground}\` on \`${c.background}\` | ${c.ratio}:1 | ${c.aaNormal ? 'PASS' : 'FAIL'} |`
+    (c) =>
+      `| ${c.pair} | \`${c.foreground}\` on \`${c.background}\` | ${c.ratio}:1 | ${c.apcaLc !== null && c.apcaLc !== undefined ? `Lc ${c.apcaLc}` : '—'} | ${c.aaNormal ? 'PASS' : 'FAIL'} |`
   );
 
   const typeRows = Object.entries(typo.scale).map(
@@ -1725,11 +1949,11 @@ function buildDesignMd(capture, dtcg, ontology, compiled) {
 | --- | --- | --- |
 ${colorRows.map(([r, l, d]) => `| \`${r}\` | \`${l}\` | \`${d}\` |`).join('\n')}
 
-### Measured WCAG 2.1 Contrast Checks
+### Measured WCAG 2.1 & APCA Contrast Checks
 
-| Pair | Colors | Ratio | AA Normal (>= 4.5:1) |
-| --- | --- | --- | --- |
-${contrastRows.length > 0 ? contrastRows.join('\n') : '| — | No opaque foreground/background pairs evaluated | — | — |'}
+| Pair | Colors | WCAG Ratio | APCA Lc | AA Normal (>= 4.5:1) |
+| --- | --- | --- | --- | --- |
+${contrastRows.length > 0 ? contrastRows.join('\n') : '| — | No opaque foreground/background pairs evaluated | — | — | — |'}
 
 ## 3. Typography Scale
 
@@ -1773,9 +1997,15 @@ ${componentSections.length > 0 ? componentSections.join('\n\n') : 'No interactiv
 - Do not skip heading levels (${ontology.invariants.headingHierarchy.valid ? 'referent heading order is valid' : `referent issues: ${ontology.invariants.headingHierarchy.issues.join('; ')}`}).
 
 ### Verification Checklist
-- [ ] All text/surface pairs meet WCAG AA (>= 4.5:1 normal, >= 3.0:1 large).
+- [ ] All text/surface pairs meet WCAG AA (>= 4.5:1 normal, >= 3.0:1 large) and target APCA |Lc| >= 60 for body copy.
 - [ ] Interactive controls expose visible \`:hover\` and \`:focus-visible\` states.
-- [ ] Mobile interactive touch targets are at least \`44×44px\` (measured under-44px targets on referent: ${ontology.invariants.mobileTouchTargets.under44pxCount}/${ontology.invariants.mobileTouchTargets.totalChecked}).
+- [ ] Mobile interactive touch targets maintain a \`>= 44×44px\` hit region via padding or \`::after\` without inflating visual icon dimensions (measured under-44px targets on referent: ${ontology.invariants.mobileTouchTargets.under44pxCount}/${ontology.invariants.mobileTouchTargets.totalChecked}).
+
+### HIG Accessibility & Visual Quality Audit (Advisory)
+- **Dark-Mode Surface Elevation**: ${ontology.invariants.darkModeElevation?.evaluated ? `${ontology.invariants.darkModeElevation.stepsLighter ? 'PASS' : 'ADVISORY'} — \`surface.elevated\` (${ontology.invariants.darkModeElevation.elevatedBg}, L=${ontology.invariants.darkModeElevation.elevatedLightness}%) vs \`surface.canvas\` (${ontology.invariants.darkModeElevation.canvasBg}, L=${ontology.invariants.darkModeElevation.canvasLightness}%, delta ${ontology.invariants.darkModeElevation.deltaLightness > 0 ? '+' : ''}${ontology.invariants.darkModeElevation.deltaLightness}%).${ontology.invariants.darkModeElevation.advisory ? ` ${ontology.invariants.darkModeElevation.advisory}` : ''}` : 'Not evaluated (no dark-mode elevated surface pair captured).'}
+- **Differentiate Without Color**: ${ontology.invariants.differentiateWithoutColor?.bodyLinksChecked || 0} inline body link(s) checked (${ontology.invariants.differentiateWithoutColor?.colorOnlyBodyLinks || 0} color-only); hover probes color-only: ${ontology.invariants.differentiateWithoutColor?.colorOnlyHoverProbes || 0}/${ontology.invariants.differentiateWithoutColor?.totalHoverProbes || 0}.${ontology.invariants.differentiateWithoutColor?.advisory ? ` Advisory: ${ontology.invariants.differentiateWithoutColor.advisory}` : ' No color-only issues detected.'}
+- **Dynamic Type & Optical Typography**: ${ontology.invariants.typographyAudit?.scalableUnitRatio !== null && ontology.invariants.typographyAudit?.scalableUnitRatio !== undefined ? `Scalable units (\`rem\`/\`em\`/\`clamp\`) = ${Math.round(ontology.invariants.typographyAudit.scalableUnitRatio * 100)}% of rule declarations.` : 'No stylesheet font-size unit distribution measured.'}${ontology.invariants.typographyAudit?.advisories?.length ? ` Advisories: ${ontology.invariants.typographyAudit.advisories.join(' ')}` : ' Optical tracking/leading ratios look balanced.'}
+- **Accessibility Media Queries & Fallbacks**: Referent declared \`prefers-reduced-motion\`: ${ontology.invariants.a11yMediaSupport?.prefersReducedMotion ? 'yes' : 'no'}, \`prefers-reduced-transparency\`: ${ontology.invariants.a11yMediaSupport?.prefersReducedTransparency ? 'yes' : 'no'}, \`prefers-contrast\`: ${ontology.invariants.a11yMediaSupport?.prefersContrastMore ? 'yes' : 'no'}. Emitted \`tokens.css\` fallbacks: ${ontology.invariants.a11yMediaSupport?.emittedFallbacks?.map((f) => `\`${f}\``).join(', ') || 'none'} (with \`--duration-fade: 120ms\` for reduce-motion cross-fade).
 `;
 }
 
@@ -2119,7 +2349,7 @@ function buildImpeccableBundle(capture, dtcg, ontology, compiled, opts) {
     },
     {
       name: 'The Contrast Floor Rule',
-      body: `Keep text and interactive label pairings at WCAG AA (>= 4.5:1 normal, >= 3.0:1 large).${ontology.invariants.contrastChecks[0] ? ` Measured primary ink on canvas ratio is ${ontology.invariants.contrastChecks[0].ratio}:1.` : ''}`,
+      body: `Keep text and interactive label pairings at WCAG AA (>= 4.5:1 normal, >= 3.0:1 large) and target APCA |Lc| >= 60 for body copy.${ontology.invariants.contrastChecks[0] ? ` Measured primary ink on canvas is ${ontology.invariants.contrastChecks[0].ratio}:1 (APCA Lc ${ontology.invariants.contrastChecks[0].apcaLc ?? 'n/a'}).` : ''}`,
       section: 'colors',
     },
     {
@@ -2139,7 +2369,8 @@ function buildImpeccableBundle(capture, dtcg, ontology, compiled, opts) {
   const dos = [
     `Do bind all colors, fonts, spacing, and radii to \`${tokensPath}\` or \`tailwind.theme.css\`.`,
     `Do preserve the ${ontology.designGrammar.baseGridUnit} spacing cadence and ${ontology.designGrammar.maxContentWidth} container rhythm.`,
-    `Do expose visible \`:hover\` and \`:focus-visible\` states and maintain >= 44×44px mobile touch targets.`,
+    `Do expose visible \`:hover\` and \`:focus-visible\` states, differentiate links/states without relying solely on color, and keep \`>= 44×44px\` mobile hit regions via padding or \`::after\` without inflating icon visuals.`,
+    `Do honor \`prefers-reduced-motion\` (preferring subtle opacity cross-fade \`--duration-fade\` over spatial transforms), \`prefers-reduced-transparency\`, and \`prefers-contrast: more\` blocks in \`${tokensPath}\`.`,
   ];
   const donts = [
     `Don't hardcode raw hex/rgb values or introduce unmeasured font stacks outside the referent scale.`,
@@ -2245,7 +2476,7 @@ ${regionRows.length > 0 ? regionRows.join('\n') : '| — | — | — | — | —
 
 ## Elevation & Depth
 
-${Object.keys(shadows).length > 0 ? 'Depth uses measured box shadows listed below alongside hairline borders where observed.' : 'This system is flat/bordered at rest with no measured box-shadow tokens.'}
+${Object.keys(shadows).length > 0 ? 'Depth uses measured box shadows listed below alongside hairline borders where observed.' : 'This system is flat/bordered at rest with no measured box-shadow tokens.'}${ontology.invariants.darkModeElevation?.evaluated ? ` In dark mode, \`surface.elevated\` (${ontology.invariants.darkModeElevation.elevatedBg}) sits at L=${ontology.invariants.darkModeElevation.elevatedLightness}% vs \`surface.canvas\` (${ontology.invariants.darkModeElevation.canvasBg}) at L=${ontology.invariants.darkModeElevation.canvasLightness}% (${ontology.invariants.darkModeElevation.stepsLighter ? 'steps lighter per HIG dark-mode guidance' : 'advisory: does not step lighter than dark canvas'}).` : ''}${ontology.invariants.a11yMediaSupport?.usesTranslucentMaterials ? ' Translucent/blurred surfaces include opaque `@media (prefers-reduced-transparency: reduce)` fallbacks in `' + tokensPath + '`.' : ''}
 
 ${Object.keys(shadows).length > 0 ? `### Shadow Vocabulary\n${Object.entries(shadows).map(([k, v]) => `- **${k}** (\`box-shadow: ${v}\`): Measured elevation tier.`).join('\n')}\n\n` : ''}### Named Rules
 **${rules[3].name}.** ${rules[3].body}
@@ -2344,6 +2575,7 @@ function buildPreviewHtml(capture, dtcg, ontology, compiled, tokensCss) {
       <td>${escapeHtml(c.pair)}</td>
       <td><code>${escapeHtml(c.foreground)}</code> on <code>${escapeHtml(c.background)}</code></td>
       <td>${escapeHtml(c.ratio)}:1</td>
+      <td>${c.apcaLc !== null && c.apcaLc !== undefined ? `Lc ${escapeHtml(c.apcaLc)}` : '—'}</td>
       <td><span class="rf-badge ${c.aaNormal ? 'rf-pass' : 'rf-fail'}">${c.aaNormal ? 'PASS AA' : 'FAIL AA'}</span></td>
     </tr>`
   );
@@ -2517,9 +2749,9 @@ body {
 
   <main class="rf-main">
     <section class="rf-section">
-      <h2>1. Colors &amp; WCAG 2.1 Contrast</h2>
+      <h2>1. Colors &amp; WCAG 2.1 / APCA Contrast</h2>
       <div class="rf-grid">${swatchCards.join('')}</div>
-      ${contrastRows.length > 0 ? `<table class="rf-table"><thead><tr><th>Pair</th><th>Values</th><th>Ratio</th><th>WCAG</th></tr></thead><tbody>${contrastRows.join('')}</tbody></table>` : ''}
+      ${contrastRows.length > 0 ? `<table class="rf-table"><thead><tr><th>Pair</th><th>Values</th><th>WCAG</th><th>APCA</th><th>Status</th></tr></thead><tbody>${contrastRows.join('')}</tbody></table>` : ''}
     </section>
 
     <section class="rf-section">
@@ -2550,6 +2782,12 @@ body {
         Heading hierarchy: <strong>${ontology.invariants.headingHierarchy.valid ? 'VALID' : 'ISSUES'}</strong> ·
         Mobile touch targets &lt;44px: <strong>${ontology.invariants.mobileTouchTargets.under44pxCount}/${ontology.invariants.mobileTouchTargets.totalChecked}</strong> ·
         Focus probes visible: <strong>${ontology.invariants.focusVisibility.visibleFocusCount}/${ontology.invariants.focusVisibility.probedCount}</strong>
+      </p>
+      <p class="rf-sub">
+        Dark-mode elevation: <strong>${ontology.invariants.darkModeElevation?.evaluated ? (ontology.invariants.darkModeElevation.stepsLighter ? 'Steps lighter' : 'Advisory (flat/darker)') : 'N/A'}</strong> ·
+        Color-only body links: <strong>${ontology.invariants.differentiateWithoutColor?.colorOnlyBodyLinks || 0}/${ontology.invariants.differentiateWithoutColor?.bodyLinksChecked || 0}</strong> ·
+        Scalable type units: <strong>${ontology.invariants.typographyAudit?.scalableUnitRatio !== null && ontology.invariants.typographyAudit?.scalableUnitRatio !== undefined ? `${Math.round(ontology.invariants.typographyAudit.scalableUnitRatio * 100)}%` : 'N/A'}</strong> ·
+        CSS fallbacks: <strong>${escapeHtml((ontology.invariants.a11yMediaSupport?.emittedFallbacks || []).join(', ') || 'none')}</strong>
       </p>
       ${regionRows.length > 0 ? `<table class="rf-table"><thead><tr><th>Region</th><th>Position</th><th>Desktop</th><th>Mobile</th><th>Responsive</th></tr></thead><tbody>${regionRows.join('')}</tbody></table>` : ''}
     </section>

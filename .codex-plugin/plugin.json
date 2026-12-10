@@ -1,6 +1,6 @@
 {
   "name": "refract",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Extract W3C design tokens, CSS variables, Tailwind themes, structured UI ontologies, and agent-ready DESIGN.md specs from live website referents.",
   "author": {
     "name": "Tam Mai",
@@ -33,9 +33,9 @@
     "capabilities": ["Interactive", "Read"],
     "websiteURL": "https://github.com/tammai/refract",
     "defaultPrompt": [
-      "Extract design tokens and UI ontology from https://example.com",
-      "Capture desktop, mobile, light, and dark themes from a reference URL and generate DESIGN.md",
-      "Audit and compare the UI ontology and token system of two live reference websites"
+      "Extract W3C design tokens, motion/state deltas, UI ontology, and interactive preview.html from https://example.com",
+      "Capture light/dark and mobile themes from a reference URL and emit a pinned Impeccable + SDLC DESIGN.md bundle",
+      "Audit a referent capture for WCAG + APCA contrast, HIG accessibility invariants, or compare two live reference websites"
     ],
     "brandColor": "#6366F1",
     "composerIcon": "./assets/logo.svg",

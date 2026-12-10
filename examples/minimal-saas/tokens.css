@@ -72,5 +72,20 @@
     --duration-fast: 0.01ms;
     --duration-normal: 0.01ms;
     --duration-slow: 0.01ms;
+    --duration-fade: 120ms; /* HIG: prefer subtle opacity cross-fade over spatial motion */
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --blur-sm: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border-default: var(--color-text-primary);
+    --color-text-secondary: var(--color-text-primary);
+    --blur-sm: none;
   }
 }

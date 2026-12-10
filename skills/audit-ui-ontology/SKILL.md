@@ -26,10 +26,14 @@ Read the target files in `<out-dir>`:
 4. `DESIGN.md` — verify completeness against [design-md-template.md](references/design-md-template.md).
 
 Check these core invariants:
-- **WCAG Contrast**: Flag any text/surface or button-label/button-bg pair below `4.5:1` (normal text) or `3.0:1` (large text >= 24px or >= 18.67px bold).
+- **WCAG & APCA Contrast**: Flag any text/surface or button-label/button-bg pair below `4.5:1` (normal text) or `3.0:1` (large text >= 24px or >= 18.67px bold), and inspect APCA perceptual `apcaLc` (`|Lc| >= 60` body, `|Lc| >= 45` large, advisory in both light and dark modes).
+- **Dark-Mode Surface Stepping (Advisory)**: Verify dark-mode `surface.elevated` steps lighter in OKLCH lightness than `surface.canvas` rather than relying on shadows alone.
+- **Differentiate Without Color (Advisory)**: Check `invariants.differentiateWithoutColor` to flag inline body links or hover transitions that convey state/affordance through color alone without underline, border, weight shift, or icon cues.
+- **Dynamic Type & Optical Typography (Advisory)**: Check `invariants.typographyAudit` for relative font-size units (`rem`/`em`/`clamp()`) over fixed `px` rules, and balanced optical tracking/line-height ratios across display vs. small/body scales.
+- **Accessibility Media Fallbacks & Motion**: Verify `invariants.a11yMediaSupport` documents referent support and `tokens.css` fallbacks for `prefers-reduced-motion` (including `--duration-fade` opacity cross-fade), `prefers-reduced-transparency` (when backdrop blur or translucent surfaces appear), and `prefers-contrast: more`.
 - **Heading Hierarchy**: Flag skipped heading levels (e.g., `h1` jumping directly to `h3`) or missing `<h1>`.
-- **Interactive States**: Confirm buttons, links, and inputs document measurable `:hover` and `:focus-visible` transitions or outline rules.
-- **Mobile Touch Targets**: Flag interactive targets smaller than `44×44px` in mobile captures.
+- **Interactive States**: Confirm buttons, links, and inputs document measurable `:hover`, `:active`, and `:focus-visible` transitions or outline rules.
+- **Mobile Touch Targets**: Flag interactive targets smaller than `44×44px` in mobile captures, and recommend expanding hit regions via padding or `::after` without visually inflating small icons.
 - **Responsive Parity**: Verify `desktop` vs `mobile` layout shifts (navigation collapse, grid column reduction, sticky bars) are documented.
 
 ## 2. Compare Two Referents (Diff Mode)

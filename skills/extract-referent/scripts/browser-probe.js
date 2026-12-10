@@ -261,6 +261,21 @@ export function probeReferent(options = {}) {
     'height',
     'content',
   ];
+  const a11yMediaQueries = {
+    prefersReducedMotion: false,
+    prefersReducedTransparency: false,
+    prefersContrastMore: false,
+    forcedColors: false,
+  };
+  const fontSizeUnits = {
+    px: 0,
+    rem: 0,
+    em: 0,
+    clamp: 0,
+    percent: 0,
+    var: 0,
+    other: 0,
+  };
   let crossOriginStylesheetsSkipped = 0;
 
   function scanRuleList(rules, mediaCondition) {
@@ -303,11 +318,33 @@ export function probeReferent(options = {}) {
               });
             }
           }
+          const fsDecl = style.getPropertyValue('font-size').trim().toLowerCase();
+          if (fsDecl && !['inherit', 'initial', 'unset', 'revert'].includes(fsDecl)) {
+            if (/^clamp\(/.test(fsDecl)) fontSizeUnits.clamp++;
+            else if (/^var\(/.test(fsDecl)) fontSizeUnits.var++;
+            else if (/rem$/.test(fsDecl)) fontSizeUnits.rem++;
+            else if (/em$/.test(fsDecl)) fontSizeUnits.em++;
+            else if (/px$/.test(fsDecl)) fontSizeUnits.px++;
+            else if (/%$/.test(fsDecl)) fontSizeUnits.percent++;
+            else fontSizeUnits.other++;
+          }
         }
       } else if (rule.type === 4) {
         // MEDIA_RULE
         const cond =
           rule.conditionText || (rule.media ? rule.media.mediaText : '') || '';
+        if (/prefers-reduced-motion\s*:\s*reduce/i.test(cond)) {
+          a11yMediaQueries.prefersReducedMotion = true;
+        }
+        if (/prefers-reduced-transparency\s*:\s*reduce/i.test(cond)) {
+          a11yMediaQueries.prefersReducedTransparency = true;
+        }
+        if (/prefers-contrast\s*:\s*(?:more|high)/i.test(cond)) {
+          a11yMediaQueries.prefersContrastMore = true;
+        }
+        if (/forced-colors\s*:\s*active/i.test(cond)) {
+          a11yMediaQueries.forcedColors = true;
+        }
         const widthMatches = cond.match(/\(\s*(?:min|max)-width\s*:\s*[^)]+\)/gi);
         if (widthMatches) {
           for (const m of widthMatches) breakpointSet.add(m.trim());
@@ -449,6 +486,11 @@ export function probeReferent(options = {}) {
     under44pxCount: 0,
     samples: [],
   };
+  const colorOnlyLinks = {
+    totalChecked: 0,
+    colorOnlyCount: 0,
+    samples: [],
+  };
 
   for (const el of candidateSet) {
     const tag = el.tagName.toLowerCase();
@@ -494,6 +536,38 @@ export function probeReferent(options = {}) {
     if (textHex && (hasDirectText || isInteractive || /^h[1-6]$/.test(tag) || tag === 'body')) {
       const effectiveBg = getEffectiveBackground(el);
       recordColor(textHex, tag === 'a' ? 'linkText' : 'text', area, sel, effectiveBg);
+    }
+
+    // Differentiate Without Color audit for inline/body links
+    if (tag === 'a' && el.hasAttribute('href') && hasDirectText) {
+      const inNavLandmark = Boolean(el.closest('nav, header, footer'));
+      const hasOpaqueBg = Boolean(bgHex && bgParsed && bgParsed.a > 0.1);
+      const hasVisibleBorder =
+        (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') ||
+        (parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== 'none');
+      const hasSvgIcon = Boolean(el.querySelector('svg'));
+      if (!inNavLandmark && !hasOpaqueBg && !hasVisibleBorder && !hasSvgIcon) {
+        colorOnlyLinks.totalChecked += 1;
+        const hasUnderline = /\bunderline\b/i.test(cs.textDecorationLine || '');
+        const hasBottomBorder =
+          parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== 'none';
+        const parentWeight = el.parentElement
+          ? parseInt(getComputedStyle(el.parentElement).fontWeight, 10) || 400
+          : 400;
+        const linkWeight = parseInt(cs.fontWeight, 10) || 400;
+        const isBolder = linkWeight >= parentWeight + 100;
+        if (!hasUnderline && !hasBottomBorder && !isBolder) {
+          colorOnlyLinks.colorOnlyCount += 1;
+          if (colorOnlyLinks.samples.length < 8) {
+            colorOnlyLinks.samples.push({
+              text: (el.textContent || '').trim().slice(0, 40),
+              selector: sel,
+              color: textHex || '',
+              textDecoration: cs.textDecorationLine || 'none',
+            });
+          }
+        }
+      }
     }
 
     const borderWidths = [
@@ -664,6 +738,7 @@ export function probeReferent(options = {}) {
             text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 40),
             width: Math.round(rect.width),
             height: Math.round(rect.height),
+            padding: `${Math.round(parseFloat(cs.paddingTop) || 0)}px ${Math.round(parseFloat(cs.paddingRight) || 0)}px`,
             selector: sel,
           });
         }
@@ -892,6 +967,8 @@ export function probeReferent(options = {}) {
       keyframes: Array.from(keyframeSet),
       keyframeRules,
       stateRules,
+      a11yMediaQueries,
+      fontSizeUnits,
       crossOriginStylesheetsSkipped,
     },
     computed: {
@@ -917,6 +994,7 @@ export function probeReferent(options = {}) {
         imgAspectRatios,
       },
       touchTargets,
+      colorOnlyLinks,
       probeTargets,
     },
   };

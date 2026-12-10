@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
+### Added
+- Apple HIG-inspired accessibility and visual quality telemetry in `browser-probe.js`: `@media` detection (`prefersReducedMotion`, `prefersReducedTransparency`, `prefersContrastMore`, `forcedColors`), stylesheet `fontSizeUnits` breakdown (`px`, `rem`, `em`, `clamp`, `%`, `var`), inline body-link `colorOnlyLinks` inspection, and touch-target `padding` reporting.
+- Pure-JS APCA perceptual contrast (`apcaLc`, `apcaBodyPass`, `apcaLargePass`) alongside WCAG 2.1 ratios across light and dark modes in `compile-artifacts.mjs`, `DESIGN.md`, and `preview.html`.
+- Advisory HIG invariants in `ui-ontology.json` / `ui-ontology.yaml` and `DESIGN.md`: `darkModeElevation` (OKLCH lightness stepping), `differentiateWithoutColor` (body links and hover transitions), `typographyAudit` (scalable-unit ratio + optical tracking/line-height checks), and `a11yMediaSupport`.
+- Evidence-anchored CSS accessibility fallbacks in `tokens.css`: `--duration-fade: 120ms` inside `@media (prefers-reduced-motion: reduce)`, opaque surface/blur fallbacks in `@media (prefers-reduced-transparency: reduce)`, and semantic variable contrast boosts in `@media (prefers-contrast: more)`.
+- Updated `referent-analyst` system prompt, Antigravity/Codex starter prompts, copy-pasteable `Example Prompts` in `README.md`, `docs/getting-started.md`, and `wiki/Extraction-Workflow.md`, plus regenerated `examples/minimal-saas/` golden bundle.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

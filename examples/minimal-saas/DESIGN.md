@@ -134,7 +134,7 @@ Colors are measured from live computed styles and declared CSS custom properties
 ### Named Rules
 **The Token-Only Color Rule.** Every color in UI code must reference `./tokens.css` (or Tailwind tokens in `tailwind.theme.css`) rather than raw hex literals, preserving measured light/dark parity.
 
-**The Contrast Floor Rule.** Keep text and interactive label pairings at WCAG AA (>= 4.5:1 normal, >= 3.0:1 large). Measured primary ink on canvas ratio is 17.85:1.
+**The Contrast Floor Rule.** Keep text and interactive label pairings at WCAG AA (>= 4.5:1 normal, >= 3.0:1 large) and target APCA |Lc| >= 60 for body copy. Measured primary ink on canvas is 17.85:1 (APCA Lc 104.6).
 
 ## Typography
 
@@ -171,7 +171,7 @@ Colors are measured from live computed styles and declared CSS custom properties
 
 ## Elevation & Depth
 
-Depth uses measured box shadows listed below alongside hairline borders where observed.
+Depth uses measured box shadows listed below alongside hairline borders where observed. Translucent/blurred surfaces include opaque `@media (prefers-reduced-transparency: reduce)` fallbacks in `./tokens.css`.
 
 ### Shadow Vocabulary
 - **sm** (`box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06)`): Measured elevation tier.
@@ -224,7 +224,8 @@ Depth uses measured box shadows listed below alongside hairline borders where ob
 ### Do:
 - **Do** bind all colors, fonts, spacing, and radii to `./tokens.css` or `tailwind.theme.css`.
 - **Do** preserve the 4px spacing cadence and 1120px container rhythm.
-- **Do** expose visible `:hover` and `:focus-visible` states and maintain >= 44×44px mobile touch targets.
+- **Do** expose visible `:hover` and `:focus-visible` states, differentiate links/states without relying solely on color, and keep `>= 44×44px` mobile hit regions via padding or `::after` without inflating icon visuals.
+- **Do** honor `prefers-reduced-motion` (preferring subtle opacity cross-fade `--duration-fade` over spatial transforms), `prefers-reduced-transparency`, and `prefers-contrast: more` blocks in `./tokens.css`.
 
 ### Don't:
 - **Don't** hardcode raw hex/rgb values or introduce unmeasured font stacks outside the referent scale.

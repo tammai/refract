@@ -554,27 +554,51 @@
     "contrastChecks": [
       {
         "pair": "text.primary on surface.canvas",
+        "mode": "light",
         "foreground": "#0f172a",
         "background": "#ffffff",
         "ratio": 17.85,
         "aaNormal": true,
-        "aaLarge": true
+        "aaLarge": true,
+        "apcaLc": 104.6,
+        "apcaBodyPass": true,
+        "apcaLargePass": true
       },
       {
         "pair": "text.secondary on surface.canvas",
+        "mode": "light",
         "foreground": "#475569",
         "background": "#ffffff",
         "ratio": 7.58,
         "aaNormal": true,
-        "aaLarge": true
+        "aaLarge": true,
+        "apcaLc": 86.3,
+        "apcaBodyPass": true,
+        "apcaLargePass": true
       },
       {
         "pair": "accent.onPrimary on accent.primary",
+        "mode": "light",
         "foreground": "#ffffff",
         "background": "#2563eb",
         "ratio": 5.17,
         "aaNormal": true,
-        "aaLarge": true
+        "aaLarge": true,
+        "apcaLc": -80.2,
+        "apcaBodyPass": true,
+        "apcaLargePass": true
+      },
+      {
+        "pair": "dark: text.primary on surface.canvas",
+        "mode": "dark",
+        "foreground": "#f8fafc",
+        "background": "#0b1120",
+        "ratio": 18,
+        "aaNormal": true,
+        "aaLarge": true,
+        "apcaLc": -103.8,
+        "apcaBodyPass": true,
+        "apcaLargePass": true
       }
     ],
     "headingHierarchy": {
@@ -594,6 +618,102 @@
     "focusVisibility": {
       "probedCount": 3,
       "visibleFocusCount": 2
+    },
+    "darkModeElevation": {
+      "evaluated": false,
+      "advisory": null
+    },
+    "differentiateWithoutColor": {
+      "bodyLinksChecked": 3,
+      "colorOnlyBodyLinks": 0,
+      "samples": [],
+      "colorOnlyHoverProbes": 1,
+      "totalHoverProbes": 3,
+      "advisory": null
+    },
+    "typographyAudit": {
+      "fontSizeUnits": {
+        "px": 2,
+        "rem": 10,
+        "em": 1,
+        "clamp": 2,
+        "percent": 0,
+        "var": 2,
+        "other": 0
+      },
+      "scalableUnitRatio": 0.87,
+      "usesScalableUnits": true,
+      "opticalChecks": [
+        {
+          "role": "display",
+          "fontSizePx": 48,
+          "lineHeightRatio": 1.13,
+          "letterSpacing": "-0.025em",
+          "status": "ok",
+          "notes": []
+        },
+        {
+          "role": "h2",
+          "fontSizePx": 28,
+          "lineHeightRatio": 1.29,
+          "letterSpacing": "-0.015em",
+          "status": "ok",
+          "notes": []
+        },
+        {
+          "role": "h3",
+          "fontSizePx": 18,
+          "lineHeightRatio": 1.44,
+          "letterSpacing": "normal",
+          "status": "ok",
+          "notes": []
+        },
+        {
+          "role": "body",
+          "fontSizePx": 16,
+          "lineHeightRatio": 1.5,
+          "letterSpacing": "normal",
+          "status": "ok",
+          "notes": []
+        },
+        {
+          "role": "label",
+          "fontSizePx": 14,
+          "lineHeightRatio": 1.43,
+          "letterSpacing": "normal",
+          "status": "ok",
+          "notes": []
+        },
+        {
+          "role": "bodySm",
+          "fontSizePx": 13,
+          "lineHeightRatio": 1.38,
+          "letterSpacing": "normal",
+          "status": "ok",
+          "notes": []
+        },
+        {
+          "role": "code",
+          "fontSizePx": 13,
+          "lineHeightRatio": 1.54,
+          "letterSpacing": "normal",
+          "status": "ok",
+          "notes": []
+        }
+      ],
+      "advisories": []
+    },
+    "a11yMediaSupport": {
+      "prefersReducedMotion": true,
+      "prefersReducedTransparency": false,
+      "prefersContrastMore": false,
+      "forcedColors": false,
+      "usesTranslucentMaterials": true,
+      "emittedFallbacks": [
+        "prefers-reduced-motion",
+        "prefers-reduced-transparency",
+        "prefers-contrast"
+      ]
     }
   }
 }

@@ -68,6 +68,21 @@
             "styles": { "content": "\"\"", "opacity": "0", "height": "2px" }
           }
         ],
+        "a11yMediaQueries": {
+          "prefersReducedMotion": true,
+          "prefersReducedTransparency": false,
+          "prefersContrastMore": false,
+          "forcedColors": false
+        },
+        "fontSizeUnits": {
+          "px": 2,
+          "rem": 10,
+          "em": 1,
+          "clamp": 2,
+          "percent": 0,
+          "var": 2,
+          "other": 0
+        },
         "crossOriginStylesheetsSkipped": 0
       },
       "computed": {
@@ -192,6 +207,7 @@
         ],
         "mediaAndIcons": { "svgCount": 6, "svgSizes": { "20x20": 6 }, "imgCount": 1, "imgAspectRatios": [1.78] },
         "touchTargets": { "totalChecked": 14, "under44pxCount": 0, "samples": [] },
+        "colorOnlyLinks": { "totalChecked": 3, "colorOnlyCount": 0, "samples": [] },
         "probeTargets": []
       },
       "interactionProbes": [

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "refract",
   "displayName": "Refract",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Extract W3C design tokens, CSS variables, Tailwind themes, structured UI ontologies, and agent-ready DESIGN.md specs from live website referents.",
   "logo": "assets/logo.svg",
   "author": {
@@ -12,9 +12,9 @@
   "homepage": "https://github.com/tammai/refract",
   "repository": "https://github.com/tammai/refract",
   "suggestedPrompts": [
-    "Extract design tokens and UI ontology from https://example.com",
-    "Capture desktop, mobile, light, and dark themes from a reference URL and generate DESIGN.md",
-    "Audit and compare the UI ontology and token system of two live reference websites"
+    "Extract W3C design tokens, motion/state deltas, UI ontology, and interactive preview.html from https://example.com",
+    "Capture light/dark and mobile themes from a reference URL and emit a pinned Impeccable + SDLC DESIGN.md bundle",
+    "Audit a referent capture for WCAG + APCA contrast, HIG accessibility invariants, or compare two live reference websites"
   ],
   "license": "MIT",
   "keywords": [

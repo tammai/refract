@@ -70,9 +70,15 @@ interactions:
 invariants:
   contrastChecks:
     - pair: "text.primary on surface.canvas"
+      mode: "light"
+      foreground: "#0f172a"
+      background: "#ffffff"
       ratio: 15.8
       aaNormal: true
       aaLarge: true
+      apcaLc: 103.5
+      apcaBodyPass: true
+      apcaLargePass: true
   headingHierarchy:
     valid: true
     sequence: ["h1", "h2", "h3"]
@@ -83,6 +89,36 @@ invariants:
   focusVisibility:
     probedCount: 5
     visibleFocusCount: 5
+  # Optional HIG advisory audit blocks (never fail validate-artifacts.mjs)
+  darkModeElevation:
+    evaluated: true
+    canvasBg: "#0b1120"
+    elevatedBg: "#1e293b"
+    canvasLightness: 18.3
+    elevatedLightness: 28
+    deltaLightness: 9.7
+    stepsLighter: true
+    advisory: null
+  differentiateWithoutColor:
+    bodyLinksChecked: 3
+    colorOnlyBodyLinks: 0
+    samples: []
+    colorOnlyHoverProbes: 1
+    totalHoverProbes: 3
+    advisory: null
+  typographyAudit:
+    fontSizeUnits: { px: 2, rem: 12, em: 1, clamp: 2, percent: 0, var: 1, other: 0 }
+    scalableUnitRatio: 0.88
+    usesScalableUnits: true
+    opticalChecks: []
+    advisories: []
+  a11yMediaSupport:
+    prefersReducedMotion: true
+    prefersReducedTransparency: false
+    prefersContrastMore: false
+    forcedColors: false
+    usesTranslucentMaterials: true
+    emittedFallbacks: ["prefers-reduced-motion", "prefers-reduced-transparency", "prefers-contrast"]
 ```
 
 ## Required Top-Level Keys

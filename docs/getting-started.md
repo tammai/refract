@@ -166,6 +166,37 @@ node skills/extract-referent/scripts/validate-artifacts.mjs ./referent-output
 
 ---
 
+## Example Prompts
+
+Use these ready-to-paste prompts with your host's skill syntax (Claude Code `/refract:*`, Antigravity/Cursor `/*`, Codex `$*`) or when delegating to `referent-analyst`:
+
+1. **Full Extraction + Interactive Styleguide (`preview.html`)**
+   ```text
+   Extract W3C design tokens, motion/state deltas (:hover, :active, :focus-visible, @keyframes), UI ontology, and interactive preview.html from https://example.com into ./design-referent, then validate with validate-artifacts.mjs.
+   ```
+
+2. **Pinned Spec for Impeccable / SDLC**
+   ```text
+   Capture desktop, mobile, light, and dark themes from https://example.com into ./design-referent with --emit-impeccable --pinned --emit-sdlc --emit-preview, refine Qualitative Overview/Rules copy without altering measured values, and run validate-artifacts.mjs.
+   ```
+
+3. **HIG, WCAG & APCA Accessibility Audit**
+   ```text
+   Audit ./design-referent using audit-ui-ontology: verify WCAG 2.1 + APCA Lc contrast, dark-mode elevated surface stepping, Differentiate Without Color links/hover cues, Dynamic Type scalability & optical typography, mobile 44×44px touch targets, and prefers-reduced-motion / prefers-reduced-transparency / prefers-contrast fallbacks.
+   ```
+
+4. **Compare Two Referents (Diff Mode)**
+   ```text
+   Compare ./referent-a and ./referent-b side by side: diff semantic palettes, type scales, grid cadence, surface layering models, component state transitions, and invariant pass rates.
+   ```
+
+5. **Build New UI Strictly From Extracted Spec**
+   ```text
+   Build a new screen strictly from ./design-referent/DESIGN.md, ./design-referent/tokens.css, and ./design-referent/ui-ontology.yaml without inventing raw hex literals, unmeasured shadows, or extra radii.
+   ```
+
+---
+
 ## Next Steps
 
 - Understand how the probe and compiler work in [Architecture](architecture.md)
